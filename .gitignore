@@ -4,3 +4,10 @@ node_modules/
 .env*.local
 .vercel
 *.log
+
+# Imagens de referência coletadas do Instagram/marca: ficam só locais (repo público)
+referencias/**/*.jpg
+referencias/**/*.jpeg
+referencias/**/*.png
+referencias/**/*.webp
+referencias/**/*.mp4
