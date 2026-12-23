@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 1A — Descoberta (sem código). Autorizada em 23/12/2026.
+**Fase atual:** 1B concluída (23/12/2026). Próxima: 2 — Base. Usuário autorizou seguir o roteiro com autonomia, parando só em bloqueios, permissões e no teste da cena 1 em celular real.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -60,6 +60,8 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | P11 | Entrega agendada por dia/janela ou sob encomenda? | Checkout | Proposta: escolher dia, provisório |
 | P12 | Validade, conservação e preparo padrão | Ficha do produto | Proposta: textos ilustrativos |
 | P13 | Abrir os 5 sites de referência no celular e dar opinião | Direção da 1B | Opcional |
+| P18 | Foto real da coxinha assada (não existe; as do rótulo parecem ilustração). Até lá: recorte com "imagem ilustrativa" | Cena 3, ficha | Não bloqueia |
+| P19 | Endereço da loja de Guaratinguetá | Seção "Nossas lojas" | Aparece "a confirmar" |
 | P14 | Para o site final: selos e alergênicos de cada produto conferidos com os rótulos reais | Site final | Registrado |
 
 ## Decisões pequenas registradas
@@ -71,5 +73,23 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | 23/12/2026 | Fotos coletadas ficam fora do git (repo público, conteúdo da marca e de terceiros); só INDEX.md e análise são versionados | Direitos de imagem |
 | 23/12/2026 | Logo vetorizado fielmente a partir do JPG (sem redesenho) para uso em tamanho grande | Aprovado pelo usuário |
 | 23/12/2026 | A dona pode aparecer numa seção "Quem faz" (proposta, se houver foto pública dela ligada à marca) | Dá rosto à marca; avaliar na 1B |
+
+## Decisões da Fase 1B
+
+| # | Decisão | Doc |
+|---|---|---|
+| B1 | Paleta: creme #F4EFE4, papel #FBF8F2, oliva #3D4925, cobre #A86B36 (decorativo) / #8A5527 (texto), sálvia #ADC29B, cinza-oliva #5A5B52, tinta #1F2416, gelo #E8EEF0 — contraste AA medido | 04 |
+| B2 | Fontes: Jost (display e UI) + Great Vibes (acento, 1–3 palavras, ≥32 px) via next/font | 04 |
+| B3 | Produto herói da história 3D: bandeja da Coxinha Lowcarb de Frango (foto real com geada; ingredientes reais do rótulo) | 05 |
+| B4 | Seção presa por 500 vh (desktop) / 380 vh (celular), CSS sticky; faixas em `storyRanges.ts`; Lenis no gsap.ticker, syncTouch off | 05 |
+| B5 | Por elemento: bandeja, gelo, vapor, prato por código; abóbora/alho/cebola GLB CC0; frango e coxinha assada em foto recortada 2.5D | 05 |
+| B6 | Níveis de aparelho alto/médio/leve/estático (heurística + detect-gpu + PerformanceMonitor); orçamento: 3D ≤260 KB gzip, assets ≤1,5 MB desktop / ≤0,8 MB celular | 07 |
+| B7 | Sem bottom nav; barras inferiores contextuais (mini-carrinho, compra, kit, checkout); adicionar não abre o carrinho (aviso "adicionado · Ver carrinho") | 06 |
+| B8 | Carrinho: bottom sheet no celular, gaveta de 420 px a partir de 768 px | 06 |
+| B9 | Filtros na URL (replace + debounce 300 ms); posição de rolagem em sessionStorage | 06 |
+| B10 | Valores provisórios: mínimo R$ 120; frete SJC R$ 10, Guaratinguetá R$ 8; kits 5/10/15 com 5/8/10% (só Marmitas e Caldos) | 06 / config |
+| B11 | Checkout em uma página, sem login, Pix ou cartão apenas visual, faixa "Simulação" | 06 |
+
+Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 
 Documentos: `docs/fase-1a/01-auditoria-marca.md`, `02-referencias-design.md`, `03-concorrentes-e-jornada.md`.
