@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 5 concluída (23/12/2026): Supabase "mesa-divina-congelados" com tabelas (migração 0000 registrada para o Drizzle) e os 12 produtos; Security Advisor só aponta "RLS sem política", que é intencional (B3). Falta a DATABASE_URL no .env.local. Próxima: 6 (polimento). **Deploy (Vercel) só no final**, a pedido do usuário.
+**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Próxima: 6 (polimento); cada melhoria vai ao ar com `npx vercel deploy --prod`.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -165,6 +165,16 @@ Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fp
 | B9 | Verificação ponta a ponta: PGlite exposto como servidor Postgres local → migrar, semear, build e os 17 E2E com o site lendo do banco (marcador gravado no banco apareceu nas páginas; zero quedas para os mocks) | Prova o caminho real (driver postgres-js) antes do Supabase |
 | B10 | Fotos no Supabase Storage preparadas: `npm run banco:fotos` cria o bucket público "produtos" (só webp) e envia as fotos; com `FOTOS_NO_STORAGE=1` a semente grava os endereços do Storage; `next.config` libera só `/storage/v1/object/public/**` do projeto | Briefing (fotos na fase 5); a service role key fica só em scripts/servidor |
 | B11 | Pedidos simulados continuam fora do banco (sessionStorage) | Protótipo não guarda dados pessoais de clientes; evita LGPD sem necessidade |
+
+## Deploy (Vercel)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| V1 | Projeto Vercel "mesa-divina-congelados" (time do usuário, plano Hobby); deploy pela CLI (`npx vercel deploy --prod`), sem ligar ao GitHub por enquanto | Controle de quando vai ao ar durante o polimento |
+| V2 | Funções em `cle1` (Cleveland), mesma região AWS do Supabase (us-east-2); páginas estáticas saem da CDN | Menos latência entre servidor e banco |
+| V3 | Variáveis só de produção: `DATABASE_URL` (secreta), `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL` | Senha do banco fora do Git |
+| V4 | Link público, mas `noindex` (fora do Google) | Protótipo para apresentar aos donos |
+| V5 | E2E rodam contra o site publicado com `E2E_URL=https://mesa-divina-congelados.vercel.app npx playwright test` (17/17 em 23/12) | Confere o deploy de verdade |
 
 Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORTA = 3200;
+/** Com E2E_URL (ex.: o link da Vercel), testa o site publicado e não sobe servidor local. */
+const URL_EXTERNA = process.env.E2E_URL;
 
 /**
  * E2E contra o build de produção (`npm run build` antes). Usa o Chrome instalado na máquina.
@@ -12,12 +14,12 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: `http://localhost:${PORTA}`,
+    baseURL: URL_EXTERNA ?? `http://localhost:${PORTA}`,
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
     trace: "retain-on-failure",
   },
-  webServer: {
+  webServer: URL_EXTERNA ? undefined : {
     command: `npx next start -p ${PORTA}`,
     url: `http://localhost:${PORTA}/cardapio`,
     reuseExistingServer: !process.env.CI,
