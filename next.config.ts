@@ -1,10 +1,16 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Raiz explícita: há um package-lock.json solto na pasta do usuário que confundia o Next.
+  outputFileTracingRoot: path.join(__dirname),
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   turbopack: {
+    root: path.join(__dirname),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

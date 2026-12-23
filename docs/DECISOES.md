@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 2 concluída (23/12/2026). Próxima: 3 — teste técnico da cena 1 (precisa de medição do usuário em celular real antes das cenas 2–4). Usuário autorizou seguir o roteiro com autonomia.
+**Fase atual:** 3 em andamento (23/12/2026): cena 1 pronta em `/teste/cena-1`, **aguardando medição do usuário em celular real** antes das cenas 2–4. Enquanto isso, a Fase 4 (loja) avança em paralelo, porque não depende da cena. Usuário autorizou seguir o roteiro com autonomia.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -63,6 +63,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | P18 | Foto real da coxinha assada (não existe; as do rótulo parecem ilustração). Até lá: recorte com "imagem ilustrativa" | Cena 3, ficha | Não bloqueia |
 | P19 | Endereço da loja de Guaratinguetá | Seção "Nossas lojas" | Aparece "a confirmar" |
 | P14 | Para o site final: selos e alergênicos de cada produto conferidos com os rótulos reais | Site final | Registrado |
+| P20 | Arquivo do rótulo (PDF/AI/PNG) da Coxinha Lowcarb, para trocar o rótulo redesenhado da cena 3D | Cena 1 | Não bloqueia |
 
 ## Decisões pequenas registradas
 
@@ -106,6 +107,24 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | T10 | Fotos de produto: 7 recortes 4:3 em WebP das fotos da própria marca (`public/images/produtos/`); sem foto → placa "foto em produção" (nunca imagem gerada) | Briefing §9 |
 | T11 | Objetivo "Mais proteína" = ≥15 g por porção (o wireframe sugeria 25 g, que excluiria quase todo o catálogo) | Critério factual e útil com o catálogo atual |
 | T12 | Protótipo com `robots: noindex` | Não indexar dados ilustrativos |
+
+## Decisões da Fase 3 (teste técnico da cena 1)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| E1 | Bandeja modelada em código (RoundedBox), sem GLB | Sem modelo 3D da marca; geometria simples, carrega na hora |
+| E2 | Rótulo redesenhado no navegador (CanvasTexture), a partir do rótulo real da Coxinha Lowcarb de Frango, com o logo vetorizado e as fontes do site | Sem arquivo do rótulo; foto do Instagram não serve de textura. Pendente P20 |
+| E3 | Geada, rachaduras e névoa em shader procedural (fbm + Voronoi), sem texturas | Peso zero de download; reage à luz e ao scroll |
+| E4 | Luz por Lightformers (ambiente gerado na GPU, 1 frame), sem HDRI externo | Evita baixar 1–4 MB |
+| E5 | Nível do aparelho: heurística (memória, núcleos, toque, saveData, WebGL2, movimento reduzido) + `PerformanceMonitor` que rebaixa em tempo real. Sem detect-gpu | detect-gpu busca dados em CDN externa |
+| E6 | Pin com CSS sticky; ScrollTrigger só lê o progresso e grava num store Zustand transitório, lido no `useFrame` (sem re-render do React) | Menos jank no iOS que pin do GSAP |
+| E7 | Lenis só para roda e trackpad (`syncTouch: false`); no toque, scroll nativo | Scroll nativo é o mais fluido no celular |
+| E8 | Canvas carrega depois do LCP (`requestIdleCallback`), com cross-fade da imagem estática; pausa fora da tela; perda de contexto WebGL volta à imagem | Briefing: LCP < 2,5 s e fallback sempre |
+| E9 | Imagens estáticas da cena (`public/images/historia/cena-1-*.webp`, ~20–25 KB) geradas do próprio canvas | Fallback idêntico à cena; sem imagem gerada por IA |
+| E10 | Celular: inclinação pelo giroscópio; botão "Ativar movimento" quando o navegador exige permissão (iOS, Chrome recente) | iOS só libera depois de um toque |
+| E11 | Rota `/teste/cena-1` (noindex) com `?debug=1` (painel com FPS médio, p5, 1º frame 3D, LCP, CLS, draw calls e botão "Copiar resultado") e `?nivel=alto|medio|leve|estatico` | Protocolo do teste (07-riscos-3d.md) |
+
+Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fps, p5 141, 7 draw calls, ~5,2 mil triângulos, 1º frame 3D ≈ 1,0 s, LCP ≈ 0,7 s, CLS 0. **Não substitui o teste no celular.**
 
 Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 
