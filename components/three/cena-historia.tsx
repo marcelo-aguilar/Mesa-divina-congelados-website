@@ -3,11 +3,13 @@
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Color, MathUtils, type ShaderMaterialParameters } from "three";
+import { Color, MathUtils, type Mesh, PerspectiveCamera, type ShaderMaterialParameters, Vector3 } from "three";
 import { Bandeja } from "./cena/bandeja";
 import { Cristais } from "./cena/cristais";
+import { Ingredientes } from "./cena/ingredientes";
 import { Nevoa } from "./cena/nevoa";
-import { estadoCena1 } from "./faixas";
+import { Prato } from "./cena/prato";
+import { estadoCamera, estadoCena3, layoutDe } from "./faixas";
 import { CONFIG_NIVEL } from "./nivel";
 import { historiaStore, rebaixarNivel, type Nivel } from "./store";
 
@@ -22,16 +24,42 @@ interface Props {
 }
 
 function Camera({ celular }: { celular: boolean }) {
+  const alvo = useRef(new Vector3());
+  const destino = useRef(new Vector3());
   useFrame(({ camera }, delta) => {
-    const e = estadoCena1(historiaStore.getState().p, celular);
-    camera.position.z = MathUtils.damp(camera.position.z, e.cameraZ, 4, delta);
-    camera.lookAt(0, celular ? 0.1 : 0, 0);
+    const e = estadoCamera(historiaStore.getState().p, celular);
+    const k = 1 - Math.exp(-5 * delta); // damp suave, igual para posição, alvo e FOV
+    camera.position.x += (e.pos[0] - camera.position.x) * k;
+    camera.position.y += (e.pos[1] - camera.position.y) * k;
+    camera.position.z += (e.pos[2] - camera.position.z) * k;
+    alvo.current.lerp(destino.current.set(...e.alvo), k);
+    camera.lookAt(alvo.current);
+    if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - e.fov) > 0.01) {
+      camera.fov = MathUtils.lerp(camera.fov, e.fov, k);
+      camera.updateProjectionMatrix();
+    }
   });
   return null;
 }
 
 /** Sombra suave sob a bandeja (radial no shader; mais barato que sombra dinâmica). */
 function SombraSuave({ celular }: { celular: boolean }) {
+  const malha = useRef<Mesh>(null);
+  useFrame(() => {
+    const m = malha.current;
+    if (!m) return;
+    const { p } = historiaStore.getState();
+    const { revela } = estadoCena3(p);
+    const l = layoutDe(celular);
+    const de = l.bandeja;
+    const para = l.prato;
+    // na cena 1 fica sob a bandeja; na cena 3, sob o prato; some no meio (cena 2)
+    const meio = p > 0.3 && revela < 0.5;
+    m.visible = !meio;
+    const alvo = revela >= 0.5 ? para : de;
+    m.position.set(alvo[0], revela >= 0.5 ? alvo[1] - 0.005 : celular ? 0.05 : -0.75, alvo[2]);
+    m.scale.setScalar(revela >= 0.5 ? 0.75 : 1);
+  });
   const parametros = useMemo<ShaderMaterialParameters>(
     () => ({
         transparent: true,
@@ -43,7 +71,7 @@ function SombraSuave({ celular }: { celular: boolean }) {
     [],
   );
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[celular ? 0 : 0.95, celular ? 0.05 : -0.75, 0]}>
+    <mesh ref={malha} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[3.2, 3.2]} />
       <shaderMaterial args={[parametros]} />
     </mesh>
@@ -127,6 +155,8 @@ export default function CenaHistoria({ nivel, celular, ativo, aoFicarPronto, aoP
       </Environment>
       <Bandeja celular={celular} alturaTextura={config.texturaRotulo} />
       <Cristais quantidade={config.cristais} />
+      <Ingredientes celular={celular} particulas={Math.max(config.cristais, 80)} />
+      <Prato celular={celular} />
       {config.nevoa && <Nevoa />}
       {config.sombra && <SombraSuave celular={celular} />}
       <Coletor aoFicarPronto={aoFicarPronto} />

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
+import { JANELAS_TEXTO, estadoCena3, opacidadeTexto } from "@/components/three/faixas";
 import { historiaStore } from "@/components/three/store";
 import { cn } from "@/lib/utils";
 import { pedirPermissaoMovimento, useAmbiente } from "./ambiente";
@@ -11,14 +12,20 @@ import { ScrollTrigger, iniciarRolagemSuave } from "./rolagem-suave";
 
 const CenaHistoria = dynamic(() => import("@/components/three/cena-historia"), { ssr: false });
 
+export interface CenaHtml {
+  /** Texto da cena (HTML real; com ou sem 3D). */
+  texto: ReactNode;
+  /** Imagem estática da cena (fallback). A da cena 1 é o LCP. */
+  poster?: ReactNode;
+  /** Lado do texto no desktop (no celular fica sempre embaixo). */
+  lado: "esquerda" | "direita" | "centro";
+}
+
 interface Props {
-  /** Imagem estática da cena 1 (LCP e fallback), renderizada no servidor. */
-  poster: ReactNode;
-  /** Texto da cena em HTML (sempre presente, com ou sem 3D). */
-  overlay: ReactNode;
+  cenas: CenaHtml[];
   /** Altura da seção presa (svh) no desktop e no celular. */
   alturaVh: { desktop: number; celular: number };
-  /** Até onde do progress global esta seção vai (teste da cena 1: 0,26). */
+  /** Até onde do progress global esta seção vai (história inteira: 1; teste da cena 1: 0,26). */
   progressoMaximo: number;
 }
 
@@ -30,20 +37,29 @@ function aoOrientar(e: DeviceOrientationEvent) {
   });
 }
 
-export function Historia({ poster, overlay, alturaVh, progressoMaximo }: Props) {
+const LADO = {
+  esquerda: "md:items-start md:text-left",
+  direita: "md:items-end md:text-left",
+  centro: "md:items-center md:text-center",
+} as const;
+
+export function Historia({ cenas, alturaVh, progressoMaximo }: Props) {
   const secao = useRef<HTMLElement>(null);
   const dica = useRef<HTMLParagraphElement>(null);
+  const paineis = useRef<(HTMLDivElement | null)[]>([]);
+  const camada3d = useRef<HTMLDivElement>(null);
   const ambiente = useAmbiente();
   const nivel = useStore(historiaStore, (s) => s.nivel);
   const [montar, setMontar] = useState(false);
   const [pronto, setPronto] = useState(false);
-  const [ativo, setAtivo] = useState(true);
+  const [naTela, setNaTela] = useState(true);
+  const [concluida, setConcluida] = useState(false);
   const [movimentoLiberado, setMovimentoLiberado] = useState(false);
 
   const estatico = ambiente?.nivel === "estatico";
   const celular = ambiente?.celular ?? false;
 
-  // 1) nível inicial no store + rolagem suave + gatilho do scroll
+  // 1) nível inicial + rolagem suave + gatilho do scroll
   useEffect(() => {
     if (!ambiente) return;
     historiaStore.setState({ nivel: ambiente.nivel, p: 0 });
@@ -53,10 +69,7 @@ export function Historia({ poster, overlay, alturaVh, progressoMaximo }: Props) 
       trigger: secao.current,
       start: "top top",
       end: "bottom bottom",
-      onUpdate: (self) => {
-        historiaStore.setState({ p: self.progress * progressoMaximo });
-        if (dica.current) dica.current.style.opacity = String(Math.max(0, 1 - self.progress / 0.08));
-      },
+      onUpdate: (self) => historiaStore.setState({ p: self.progress * progressoMaximo }),
     });
     return () => {
       gatilho.kill();
@@ -64,7 +77,30 @@ export function Historia({ poster, overlay, alturaVh, progressoMaximo }: Props) 
     };
   }, [ambiente, progressoMaximo]);
 
-  // 2) monta o canvas só depois do LCP (navegador ocioso)
+  // 2) overlay HTML e camada 3D seguem o progress direto no DOM (sem re-render)
+  useEffect(() => {
+    if (!ambiente || ambiente.nivel === "estatico") return;
+    const aplicar = (p: number) => {
+      paineis.current.forEach((el, i) => {
+        if (!el) return;
+        const o = opacidadeTexto(p, JANELAS_TEXTO[i] ?? JANELAS_TEXTO[0]);
+        el.style.opacity = String(o);
+        el.style.transform = `translateY(${(1 - o) * 24}px)`;
+        el.style.visibility = o < 0.01 ? "hidden" : "visible";
+        el.inert = o < 0.5;
+      });
+      if (dica.current) dica.current.style.opacity = String(Math.max(0, 1 - p / 0.03));
+      const { sumir } = estadoCena3(p);
+      if (camada3d.current) camada3d.current.style.opacity = String(1 - sumir);
+      setConcluida(sumir >= 0.999);
+    };
+    aplicar(historiaStore.getState().p);
+    return historiaStore.subscribe((s, antes) => {
+      if (s.p !== antes.p) aplicar(s.p);
+    });
+  }, [ambiente]);
+
+  // 3) monta o canvas só depois do LCP (navegador ocioso)
   useEffect(() => {
     if (!ambiente || ambiente.nivel === "estatico") return;
     const montarDepois = () => setMontar(true);
@@ -76,16 +112,16 @@ export function Historia({ poster, overlay, alturaVh, progressoMaximo }: Props) 
     return () => window.clearTimeout(id);
   }, [ambiente]);
 
-  // 3) pausa a cena fora da tela
+  // 4) pausa a cena fora da tela
   useEffect(() => {
     const alvo = secao.current;
     if (!alvo) return;
-    const obs = new IntersectionObserver(([e]) => setAtivo(e.isIntersecting), { rootMargin: "100px" });
+    const obs = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting), { rootMargin: "100px" });
     obs.observe(alvo);
     return () => obs.disconnect();
   }, []);
 
-  // 4) inclinação: mouse no desktop, giroscópio no celular (iOS: após o toque)
+  // 5) inclinação: mouse no desktop, giroscópio no celular (iOS: após o toque)
   useEffect(() => {
     if (!ambiente || ambiente.nivel === "estatico") return;
     if (!ambiente.celular) {
@@ -103,52 +139,83 @@ export function Historia({ poster, overlay, alturaVh, progressoMaximo }: Props) 
 
   const ativarMovimento = async () => setMovimentoLiberado(await pedirPermissaoMovimento());
 
+  // Versão estática (sem WebGL, movimento reduzido, aparelho fraco): cenas empilhadas, sem pin.
+  if (estatico) {
+    return (
+      <section aria-label="Do congelado à mesa">
+        {cenas.map((cena, i) => (
+          <div key={i} className={cn("relative overflow-hidden", cena.poster ? "min-h-svh" : "py-16")}>
+            {cena.poster && <div className="absolute inset-0">{cena.poster}</div>}
+            <div
+              className={cn(
+                "relative mx-auto flex max-w-7xl flex-col px-5 md:px-8 lg:px-12",
+                cena.poster ? "min-h-svh justify-end pb-14 md:justify-center md:pb-0" : "",
+                LADO[cena.lado],
+              )}
+            >
+              {cena.texto}
+            </div>
+          </div>
+        ))}
+      </section>
+    );
+  }
+
   const altura = celular ? alturaVh.celular : alturaVh.desktop;
   const mostrarCanvas = montar && nivel !== null && nivel !== "estatico";
+  const posterInicial = cenas[0]?.poster;
 
   return (
-    <section
-      ref={secao}
-      aria-label="Do congelado à mesa"
-      className="relative"
-      style={{ height: estatico ? "auto" : `${altura}svh` }}
-    >
-      <div className={cn("relative overflow-hidden", estatico ? "min-h-svh" : "sticky top-0 h-svh")}>
+    <section ref={secao} aria-label="Do congelado à mesa" className="relative" style={{ height: `${altura}svh` }}>
+      <div className="sticky top-0 h-svh overflow-hidden">
         {/* fundo: creme com vinheta oliva */}
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#f4efe4_45%,#d9d6c3_100%)]" />
-        <div className={cn("absolute inset-0 transition-opacity duration-700", pronto ? "opacity-0" : "opacity-100")}>
-          {poster}
+        <div ref={camada3d} className="absolute inset-0">
+          {posterInicial && (
+            <div className={cn("absolute inset-0 transition-opacity duration-700", pronto ? "opacity-0" : "opacity-100")}>
+              {posterInicial}
+            </div>
+          )}
+          {mostrarCanvas && (
+            <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-700", pronto ? "opacity-100" : "opacity-0")}>
+              <CenaHistoria
+                nivel={nivel}
+                celular={celular}
+                ativo={naTela && !concluida}
+                aoFicarPronto={() => setPronto(true)}
+                aoPerderContexto={() => {
+                  setPronto(false);
+                  setMontar(false);
+                }}
+              />
+            </div>
+          )}
         </div>
-        {mostrarCanvas && (
-          <div aria-hidden className={cn("absolute inset-0 transition-opacity duration-700", pronto ? "opacity-100" : "opacity-0")}>
-            <CenaHistoria
-              nivel={nivel}
-              celular={celular}
-              ativo={ativo}
-              aoFicarPronto={() => setPronto(true)}
-              aoPerderContexto={() => {
-                setPronto(false);
-                setMontar(false);
-              }}
-            />
+        {cenas.map((cena, i) => (
+          <div
+            key={i}
+            ref={(el) => void (paineis.current[i] = el)}
+            data-overlay
+            style={i > 0 ? { opacity: 0, visibility: "hidden" } : undefined}
+            className={cn(
+              "absolute inset-0 z-10 mx-auto flex max-w-7xl flex-col justify-end px-5 pb-14 will-change-transform md:justify-center md:px-8 md:pb-0 lg:px-12",
+              LADO[cena.lado],
+            )}
+          >
+            {cena.texto}
           </div>
-        )}
-        <div
-          data-overlay
-          className="relative z-10 mx-auto flex h-full min-h-svh max-w-7xl flex-col justify-end px-5 pb-14 md:justify-center md:px-8 md:pb-0 lg:px-12"
-        >
-          {overlay}
-        </div>
-        {ambiente && !estatico && (
+        ))}
+        {ambiente && (
           <p
             ref={dica}
             data-dica
-            className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-xs tracking-[0.2em] whitespace-nowrap text-cinza-oliva uppercase motion-safe:animate-pulse"
+            className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-xs tracking-[0.2em] whitespace-nowrap text-cinza-oliva uppercase"
           >
-            role para descongelar ↓
+            {/* a animação fica no span: no <p> ela sobrescreveria a opacidade controlada pelo scroll */}
+            <span className="inline-block motion-safe:animate-pulse">role para descongelar ↓</span>
           </p>
         )}
-        {ambiente?.celular && ambiente.precisaPermissaoMovimento && !movimentoLiberado && !estatico && (
+        {ambiente?.celular && ambiente.precisaPermissaoMovimento && !movimentoLiberado && (
           <button
             type="button"
             onClick={ativarMovimento}

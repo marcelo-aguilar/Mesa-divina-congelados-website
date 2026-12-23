@@ -68,3 +68,60 @@ describe("rebaixarNivel", () => {
     expect(historiaStore.getState().nivel).toBeNull();
   });
 });
+
+import { JANELAS_TEXTO, estadoCamera, estadoCena2, estadoCena3, opacidadeTexto } from "@/components/three/faixas";
+
+describe("câmera da história", () => {
+  it("é contínua (sem saltos) ao longo de todo o scroll", () => {
+    for (const celular of [false, true]) {
+      let anterior = estadoCamera(0, celular);
+      for (let i = 1; i <= 1000; i++) {
+        const atual = estadoCamera(i / 1000, celular);
+        const salto = Math.hypot(...atual.pos.map((v, k) => v - anterior.pos[k]));
+        expect(salto).toBeLessThan(0.15); // T3 sobe rápido (~4,5 u em 8% do scroll), mas sem salto
+        expect(Math.abs(atual.fov - anterior.fov)).toBeLessThan(0.5);
+        anterior = atual;
+      }
+    }
+  });
+
+  it("fica parada nas transições T1 e T2", () => {
+    expect(estadoCamera(0.19, false)).toEqual(estadoCamera(0.25, false));
+    expect(estadoCamera(0.5, false)).toEqual(estadoCamera(0.55, false));
+  });
+});
+
+describe("cenas 2 e 3", () => {
+  it("bandeja sai, ingredientes sobem e depois convergem", () => {
+    expect(estadoCena2(0.2).saidaBandeja).toBe(0);
+    expect(estadoCena2(0.4).saidaBandeja).toBe(1);
+    expect(estadoCena2(0.26).subida).toBe(0);
+    expect(estadoCena2(0.45).subida).toBe(1);
+    expect(estadoCena2(0.45).convergir).toBe(0);
+    expect(estadoCena2(0.56).convergir).toBe(1);
+    expect(estadoCena2(0.1).visivel).toBe(false);
+    expect(estadoCena2(0.7).visivel).toBe(false);
+  });
+
+  it("prato surge no fim de T2 e o 3D some na cena 4", () => {
+    expect(estadoCena3(0.5).revela).toBe(0);
+    expect(estadoCena3(0.65).revela).toBe(1);
+    expect(estadoCena3(0.8).sumir).toBe(0);
+    expect(estadoCena3(1).sumir).toBe(1);
+  });
+});
+
+describe("texto das cenas", () => {
+  it("só um texto bem visível por vez", () => {
+    for (let i = 0; i <= 100; i++) {
+      const p = i / 100;
+      const visiveis = JANELAS_TEXTO.filter((j) => opacidadeTexto(p, j) > 0.5);
+      expect(visiveis.length).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("o texto da cena 1 aparece já no início e o da cena 4 fica até o fim", () => {
+    expect(opacidadeTexto(0, JANELAS_TEXTO[0])).toBe(1);
+    expect(opacidadeTexto(1, JANELAS_TEXTO[3])).toBe(1);
+  });
+});

@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 3 em andamento (23/12/2026): cena 1 pronta em `/teste/cena-1`, **aguardando medição do usuário em celular real** antes das cenas 2–4. Enquanto isso, a Fase 4 (loja) avança em paralelo, porque não depende da cena. Usuário autorizou seguir o roteiro com autonomia.
+**Fase atual:** 3 concluída (23/12/2026): história 3D completa na home (cenas 1–4). Usuário abriu a cena 1 no celular e aprovou ("parece que está ficando bom"), sem números medidos. Próxima: 4 (loja). **Deploy (Vercel) só no final**, a pedido do usuário.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -123,6 +123,14 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | E9 | Imagens estáticas da cena (`public/images/historia/cena-1-*.webp`, ~20–25 KB) geradas do próprio canvas | Fallback idêntico à cena; sem imagem gerada por IA |
 | E10 | Celular: inclinação pelo giroscópio; botão "Ativar movimento" quando o navegador exige permissão (iOS, Chrome recente) | iOS só libera depois de um toque |
 | E11 | Rota `/teste/cena-1` (noindex) com `?debug=1` (painel com FPS médio, p5, 1º frame 3D, LCP, CLS, draw calls e botão "Copiar resultado") e `?nivel=alto|medio|leve|estatico` | Protocolo do teste (07-riscos-3d.md) |
+
+| E12 | Ingredientes da cena 2 modelados em código (abóbora, alho, cebola, frango desfiado, cebolinha, linhaça, sal), sem GLB nem foto recortada | Sem download de terceiros nem checagem de licença; ingredientes do rótulo real |
+| E13 | Coxinhas da cena 3 em código (torno + textura de crosta), não em foto | Não há foto real da coxinha assada (P18). Trocar por foto recortada quando existir |
+| E14 | Preparo e "assada, não frita" na cena 3 vêm do rótulo real (air fryer 180 °C, 15 min) | Fato confirmado (auditoria, linha da embalagem) |
+| E15 | Cena 4 simplificada: o prato encolhe enquanto a câmera sobe, e o canvas some num cross-fade para o creme. A grade de Destaques segue logo abaixo, no fluxo normal (sem FLIP 3D→card) | FLIP preso a `getBoundingClientRect` dentro do pin é frágil no celular; resultado visual próximo com risco bem menor |
+| E16 | Overlay: 4 painéis de texto com opacidade por janela de progress (`JANELAS_TEXTO`), aplicada direto no DOM; painel invisível fica `inert` | Sem re-render por frame; só um texto clicável por vez |
+| E17 | Versão estática (sem WebGL, movimento reduzido): as 4 cenas empilhadas com imagens do próprio canvas e o mesmo texto | Mesma história e mesmos botões, sem 3D |
+| E18 | Canvas para de renderizar quando a cena 4 termina ou a seção sai da tela | Economia de bateria; desmontar o canvas fica para a Fase 6, se o celular pedir |
 
 Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fps, p5 141, 7 draw calls, ~5,2 mil triângulos, 1º frame 3D ≈ 1,0 s, LCP ≈ 0,7 s, CLS 0. **Não substitui o teste no celular.**
 

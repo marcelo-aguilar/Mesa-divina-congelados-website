@@ -1,35 +1,35 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
 import { CartaoProduto } from "@/features/catalogo/cartao-produto";
-import { getFeaturedProducts } from "@/lib/dados/produtos";
+import { Historia } from "@/features/historia/historia";
+import { PosterCena } from "@/features/historia/poster-cena";
+import { TextoCena1, TextoCena2, TextoCena3, TextoCena4 } from "@/features/historia/textos";
+import { getFeaturedProducts, getProductBySlug } from "@/lib/dados/produtos";
+
+/** Produto herói da história 3D (docs/fase-1b/05-storyboard-3d.md). */
+const SLUG_HEROI = "coxinha-lowcarb-frango";
 
 export default async function Home() {
-  const destaques = await getFeaturedProducts(4);
+  const [heroi, destaques] = await Promise.all([getProductBySlug(SLUG_HEROI), getFeaturedProducts(4)]);
+  if (!heroi) notFound();
 
   return (
     <>
-      <section className="mx-auto max-w-7xl px-5 pt-14 pb-20 md:px-8 md:pt-24 lg:px-12" aria-labelledby="titulo-home">
-        <p className="text-eyebrow font-medium tracking-[0.3em] text-cobre-texto uppercase">Congelados saudáveis</p>
-        <h1 id="titulo-home" className="mt-4 text-display font-extrabold text-oliva uppercase">
-          Do freezer
-          <span className="block font-script text-script font-normal text-cobre normal-case">à mesa,</span>
-          com sabor.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-cinza-oliva">
-          Marmitas, caldos, salgados e doces feitos à mão. Opções sem glúten, sem leite e sem açúcar.
-        </p>
-        <Link
-          href="/cardapio"
-          className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-oliva px-7 text-lg font-semibold text-creme transition-colors hover:bg-oliva-escuro"
-        >
-          Ver cardápio
-        </Link>
-      </section>
+      <Historia
+        cenas={[
+          { texto: <TextoCena1 />, poster: <PosterCena numero={1} prioridade />, lado: "esquerda" },
+          { texto: <TextoCena2 ingredientes={heroi.ingredientes} />, poster: <PosterCena numero={2} />, lado: "direita" },
+          { texto: <TextoCena3 produto={heroi} />, poster: <PosterCena numero={3} />, lado: "esquerda" },
+          { texto: <TextoCena4 />, lado: "centro" },
+        ]}
+        alturaVh={{ desktop: 500, celular: 380 }}
+        progressoMaximo={1}
+      />
 
-      <section className="mx-auto max-w-7xl px-5 md:px-8 lg:px-12" aria-labelledby="titulo-destaques">
+      <section id="destaques" className="mx-auto max-w-7xl px-5 pt-4 pb-20 md:px-8 lg:px-12" aria-labelledby="titulo-destaques">
         <h2 id="titulo-destaques" className="text-h2 font-bold text-oliva">
           Destaques
         </h2>
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {destaques.map((p) => (
             <li key={p.id}>
               <CartaoProduto produto={p} />

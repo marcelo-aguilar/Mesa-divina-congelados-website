@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type CanvasTexture, type Group, MathUtils, type ShaderMaterial, Vector2 } from "three";
 import { parametrosGeada } from "./geada";
 import { criarTexturaRotulo } from "./rotulo";
-import { estadoCena1 } from "../faixas";
+import { estadoCena1, estadoCena2, layoutDe } from "../faixas";
 import { historiaStore } from "../store";
 
 // Medidas da bandeja (retrato, como na foto real), em unidades da cena.
@@ -44,11 +44,16 @@ export function Bandeja({ celular, alturaTextura }: Props) {
     const e = estadoCena1(p, celular);
     const g = grupo.current;
     if (!g) return;
+    const { saidaBandeja } = estadoCena2(p);
+    g.visible = saidaBandeja < 0.999;
+    if (!g.visible) return;
     const amp = celular ? 0.07 : 0.1; // ±4° / ±6°
     g.rotation.x = MathUtils.damp(g.rotation.x, e.rotX + inclinacao.y * amp, 6, delta);
     g.rotation.y = MathUtils.damp(g.rotation.y, e.rotY + inclinacao.x * amp, 6, delta);
-    // desktop: metade direita (texto à esquerda); celular: terço superior (texto embaixo)
-    g.position.set(celular ? 0 : 0.95, celular ? 0.78 : -0.02, 0);
+    // desktop: metade direita (texto à esquerda); celular: terço superior (texto embaixo).
+    // Na cena 2 a bandeja sai do quadro por baixo.
+    const [bx, by, bz] = layoutDe(celular).bandeja;
+    g.position.set(bx, by - 3.2 * saidaBandeja * saidaBandeja, bz);
     const base = celular ? 0.5 : 0.66;
     g.scale.setScalar(MathUtils.damp(g.scale.x, e.escala * base, 6, delta));
     if (tampa.current) tampa.current.rotation.x = MathUtils.damp(tampa.current.rotation.x, -e.tampa, 6, delta);
