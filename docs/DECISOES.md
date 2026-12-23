@@ -84,8 +84,8 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | B2 | Fontes: Jost (display e UI) + Great Vibes (acento, 1–3 palavras, ≥32 px) via next/font | 04 |
 | B3 | Produto herói da história 3D: bandeja da Coxinha Lowcarb de Frango (foto real com geada; ingredientes reais do rótulo) | 05 |
 | B4 | Seção presa por 500 vh (desktop) / 380 vh (celular), CSS sticky; faixas em `storyRanges.ts`; Lenis no gsap.ticker, syncTouch off | 05 |
-| B5 | Por elemento: bandeja, gelo, vapor, prato por código; abóbora/alho/cebola GLB CC0; frango e coxinha assada em foto recortada 2.5D | 05 |
-| B6 | Níveis de aparelho alto/médio/leve/estático (heurística + detect-gpu + PerformanceMonitor); orçamento: 3D ≤260 KB gzip, assets ≤1,5 MB desktop / ≤0,8 MB celular | 07 |
+| B5 | Se o banco falhar **ou demorar mais de 8 s**, o erro vai para o log e a resposta sai dos mocks (mesmo catálogo da semente) | A apresentação aos donos não pode cair nem travar por causa do banco. Num site real, trocar por página de erro + alerta |
+| B6 | Conexão pelo pooler do Supabase em modo **sessão** (porta 5432), `prepare: false`, no máximo 5 conexões por processo. O modo transação (6543) foi testado e **travou**: com mais consultas em paralelo que conexões, o driver enfileira na mesma conexão e o pooler só solta no statement timeout (40 consultas: 6543 travou; 5432 levou ~1 s) | Medição real no projeto em 23/12/2026; o build pré-renderiza dezenas de páginas em paralelo |
 | B7 | Sem bottom nav; barras inferiores contextuais (mini-carrinho, compra, kit, checkout); adicionar não abre o carrinho (aviso "adicionado · Ver carrinho") | 06 |
 | B8 | Carrinho: bottom sheet no celular, gaveta de 420 px a partir de 768 px | 06 |
 | B9 | Filtros na URL (replace + debounce 300 ms); posição de rolagem em sessionStorage | 06 |

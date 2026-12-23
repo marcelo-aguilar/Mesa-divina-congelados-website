@@ -27,9 +27,19 @@ export const repositorioMock: RepositorioProdutos = {
 };
 
 /**
- * Com DATABASE_URL: PostgreSQL. Se o banco falhar, registra o erro e responde com os mocks,
- * para a apresentação nunca cair por causa do banco (o catálogo é o mesmo da semente).
+ * Com DATABASE_URL: PostgreSQL. Se o banco falhar OU demorar mais que LIMITE_MS, registra e responde
+ * com os mocks, para a apresentação nunca cair nem travar por causa do banco (o catálogo é o da semente).
  */
+export const LIMITE_MS = 8000;
+
+function comLimite<T>(promessa: Promise<T>, ms: number): Promise<T> {
+  let relogio: ReturnType<typeof setTimeout> | undefined;
+  const estouro = new Promise<never>((_, falhar) => {
+    relogio = setTimeout(() => falhar(new Error(`banco não respondeu em ${ms} ms`)), ms);
+  });
+  return Promise.race([promessa, estouro]).finally(() => clearTimeout(relogio));
+}
+
 export function escolherRepositorio(): RepositorioProdutos {
   if (!process.env.DATABASE_URL) return repositorioMock;
   let banco: Promise<RepositorioProdutos> | undefined;
@@ -41,7 +51,10 @@ export function escolherRepositorio(): RepositorioProdutos {
     <A extends unknown[], R>(metodo: (r: RepositorioProdutos, ...a: A) => Promise<R>) =>
     async (...a: A): Promise<R> => {
       try {
-        return await metodo(await obter(), ...a);
+        return await comLimite(
+          obter().then((repo) => metodo(repo, ...a)),
+          LIMITE_MS,
+        );
       } catch (erro) {
         console.error("[catálogo] banco indisponível, usando mocks:", erro);
         return metodo(repositorioMock, ...a);
