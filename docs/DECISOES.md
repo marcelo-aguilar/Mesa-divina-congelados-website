@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 4 concluída (23/12/2026): loja completa (cardápio com filtros na URL, ficha, monte seu kit, carrinho em gaveta, checkout simulado com recálculo no servidor, confirmação) e seções finais da home. Próxima: 5 (banco). **Deploy (Vercel) só no final**, a pedido do usuário.
+**Fase atual:** 5 concluída no código (23/12/2026): esquema, migração, semente e repositório PostgreSQL (Drizzle) testados num Postgres local; falta só criar o projeto Supabase e pôr a DATABASE_URL (precisa da autorização do usuário). Próxima: 6 (polimento). **Deploy (Vercel) só no final**, a pedido do usuário.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -64,6 +64,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | P19 | Endereço da loja de Guaratinguetá | Seção "Nossas lojas" | Aparece "a confirmar" |
 | P14 | Para o site final: selos e alergênicos de cada produto conferidos com os rótulos reais | Site final | Registrado |
 | P20 | Arquivo do rótulo (PDF/AI/PNG) da Coxinha Lowcarb, para trocar o rótulo redesenhado da cena 3D | Cena 1 | Não bloqueia |
+| P21 | Autorizar a criação do projeto Supabase "mesa-divina" (plano gratuito) na organização ligada ao Claude, ou passar uma DATABASE_URL própria | Fase 5 | Não bloqueia: sem ela o site usa os mocks |
 
 ## Decisões pequenas registradas
 
@@ -148,6 +149,22 @@ Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fp
 | L8 | Slug de produto inexistente: o conteúdo é sempre "não encontrado", mas a 1ª visita pode sair com status 200 (o Next já transmitiu o começo da página) | Comportamento do Cache Components; site é noindex. Revisar na Fase 6 |
 | L9 | E2E com Playwright usando o Chrome da máquina, contra o build de produção: desktop, celular e "sem WebGL" (17 testes) | Briefing: fluxo completo e loja funcionando sem 3D |
 | L10 | Home ganhou Kits, Como funciona, Dúvidas e Nossas lojas só com fatos do rótulo/Instagram; valores comerciais com "ⓘ provisório" | Sem inventar dados |
+
+## Decisões da Fase 5 (banco)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| B1 | Drizzle ORM 0.45 + driver `postgres` 4.3; esquema em `lib/banco/esquema.ts`, migrações SQL versionadas em `drizzle/` (`npm run banco:gerar`) | Briefing; SQL revisável no Git |
+| B2 | Duas tabelas: `produtos` (nutrição em colunas, listas em `text[]`, `ordem` = curadoria de "Destaques") e `produto_imagens` (1:N). CHECKs de preço, estoque e peso | Espelha o tipo `Produto` sem JSON solto; o banco recusa dado inválido |
+| B3 | RLS ligado nas duas tabelas e **nenhuma política**: a API pública do Supabase (anon) não lê nada; só o servidor, pela DATABASE_URL, acessa | Repositório público; menor superfície. Se um dia o navegador precisar ler direto, cria-se política só de SELECT |
+| B4 | A fonte é escolhida por ambiente: com `DATABASE_URL` → PostgreSQL; sem → mocks. Componentes continuam usando só `lib/dados/produtos.ts` | Troca sem mexer em tela; protótipo roda sem banco |
+| B5 | Se o banco falhar, o erro vai para o log e a resposta sai dos mocks (mesmo catálogo da semente) | A apresentação aos donos não pode cair por causa do banco. Num site real, trocar por página de erro + alerta |
+| B6 | Conexão pelo pooler do Supabase em modo transação (porta 6543) com `prepare: false` e no máximo 5 conexões por processo | Exigência do pooler; serverless abre muitos processos |
+| B7 | Semente idempotente (`npm run banco:semear`): upsert por id, imagens regravadas, tudo numa transação. Produtos continuam `is_mock = true` | Pode rodar de novo sem duplicar; dados seguem marcados como ilustrativos |
+| B8 | Testes do banco com PGlite (PostgreSQL em WASM, em memória) rodando as MESMAS migrações: catálogo idêntico aos mocks, slug/ids, idempotência, CHECKs e RLS (6 testes) | Testa SQL de verdade sem Docker nem conta |
+| B9 | Verificação ponta a ponta: PGlite exposto como servidor Postgres local → migrar, semear, build e os 17 E2E com o site lendo do banco (marcador gravado no banco apareceu nas páginas; zero quedas para os mocks) | Prova o caminho real (driver postgres-js) antes do Supabase |
+| B10 | Fotos no Supabase Storage preparadas: `npm run banco:fotos` cria o bucket público "produtos" (só webp) e envia as fotos; com `FOTOS_NO_STORAGE=1` a semente grava os endereços do Storage; `next.config` libera só `/storage/v1/object/public/**` do projeto | Briefing (fotos na fase 5); a service role key fica só em scripts/servidor |
+| B11 | Pedidos simulados continuam fora do banco (sessionStorage) | Protótipo não guarda dados pessoais de clientes; evita LGPD sem necessidade |
 
 Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 

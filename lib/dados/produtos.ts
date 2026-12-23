@@ -2,13 +2,13 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { filtrarProdutos } from "@/lib/catalogo/filtros";
 import type { FiltrosCatalogo, Produto } from "@/lib/catalogo/tipos";
-import { repositorioMock } from "./repositorio";
+import { escolherRepositorio } from "./repositorio";
 
 /**
  * Camada de acesso aos produtos. Componentes usam SÓ estas funções.
- * Trocar a fonte (mock → PostgreSQL) acontece em `repositorio.ts`.
+ * A fonte (PostgreSQL com DATABASE_URL, senão mocks) é escolhida em `repositorio.ts`.
  */
-const repositorio = repositorioMock;
+const repositorio = escolherRepositorio();
 
 export async function getProducts(): Promise<Produto[]> {
   "use cache";
