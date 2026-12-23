@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 1B concluída (23/12/2026). Próxima: 2 — Base. Usuário autorizou seguir o roteiro com autonomia, parando só em bloqueios, permissões e no teste da cena 1 em celular real.
+**Fase atual:** 2 concluída (23/12/2026). Próxima: 3 — teste técnico da cena 1 (precisa de medição do usuário em celular real antes das cenas 2–4). Usuário autorizou seguir o roteiro com autonomia.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -89,6 +89,23 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | B9 | Filtros na URL (replace + debounce 300 ms); posição de rolagem em sessionStorage | 06 |
 | B10 | Valores provisórios: mínimo R$ 120; frete SJC R$ 10, Guaratinguetá R$ 8; kits 5/10/15 com 5/8/10% (só Marmitas e Caldos) | 06 / config |
 | B11 | Checkout em uma página, sem login, Pix ou cartão apenas visual, faixa "Simulação" | 06 |
+
+## Decisões da Fase 2 (stack e base)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| T1 | Next 16.5.3, React 19.3.1, three 0.188, R3F 9.8.2, drei 10.7.9, GSAP 3.15.1, @gsap/react 2.1.2, Lenis 1.3.32, Zustand 5.1.1, RHF 7.94, Zod 4.6, Tailwind 4.3, Vitest 5.1, Playwright 1.66 | Últimas estáveis; React <19.4 exigido pelo R3F 9.8 |
+| T2 | **TypeScript 5.9.3** (não o 7.x) | O template oficial do Next 16.5 fixa `^5`; TS 7 (nativo) ainda sem suporte declarado |
+| T3 | `@types/node` 24 | Node da máquina é 24; o 20 do template conflitava com o Vitest 5 |
+| T4 | ESLint 10 do template, com aviso de peer em plugins (import/jsx-a11y/react declaram até 9) | Vem do create-next-app oficial; lint roda sem erro. Reavaliar se algum plugin falhar |
+| T5 | Cache Components + Partial Prefetching ligados (padrão do Next 16.5); dados com `use cache` + `cacheLife("hours")` + `cacheTag("produtos")` | Padrão novo do Next; a troca para o banco na Fase 5 invalida por tag |
+| T6 | Camada de dados: `lib/dados/repositorio.ts` (contrato + mock) e `lib/dados/produtos.ts` (getProducts, getProductBySlug, getProductsByIds, getFilteredProducts, getFeaturedProducts, getSuggestedProducts) | Briefing §10 |
+| T7 | Regras puras e testadas em `lib/` (filtros, carrinho, kit, entrega, dinheiro); Zustand só embrulha (`features/carrinho/store.ts`, guarda só id+qtd) | Briefing §10–11 |
+| T8 | shadcn/ui no preset atual (`base-nova`, Base UI + pacote `cn`), tema mapeado para os tokens da marca | Padrão atual do shadcn |
+| T9 | Componentes de layout em `components/site/` (além de `components/ui/`) | Separar peças do site dos primitivos do shadcn |
+| T10 | Fotos de produto: 7 recortes 4:3 em WebP das fotos da própria marca (`public/images/produtos/`); sem foto → placa "foto em produção" (nunca imagem gerada) | Briefing §9 |
+| T11 | Objetivo "Mais proteína" = ≥15 g por porção (o wireframe sugeria 25 g, que excluiria quase todo o catálogo) | Critério factual e útil com o catálogo atual |
+| T12 | Protótipo com `robots: noindex` | Não indexar dados ilustrativos |
 
 Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 
