@@ -40,12 +40,16 @@ export function TextoCena1() {
 
 export function TextoCena2({ ingredientes }: { ingredientes: readonly string[] }) {
   const lista = ingredientes.map((i) => i.toLowerCase());
-  const frase = `${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}.`;
+  const corpo = `${lista.slice(0, -1).join(", ")} e ${lista.at(-1)}.`;
+  const frase = corpo.charAt(0).toUpperCase() + corpo.slice(1);
   return (
     <div className={cn(cartao, "md:max-w-md")}>
       <Sobretitulo>o que tem dentro</Sobretitulo>
-      <h2 className="mt-2 text-h2 font-bold text-oliva first-letter:uppercase">{frase}</h2>
+      <h2 className="mt-2 text-h2 font-bold text-oliva">{frase}</h2>
       <p className="mt-3 text-cinza-oliva md:text-lg">Só isso. Ingredientes que você reconhece.</p>
+      <a href="#destaques" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-oliva underline underline-offset-4">
+        Pular animação ▸
+      </a>
     </div>
   );
 }

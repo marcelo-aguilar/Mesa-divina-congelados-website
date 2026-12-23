@@ -1,7 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BotaoAdicionar } from "@/features/carrinho/botao-adicionar";
+import { MiniCarrinho } from "@/features/carrinho/mini-carrinho";
 import { CartaoProduto } from "@/features/catalogo/cartao-produto";
 import { Historia } from "@/features/historia/historia";
 import { PosterCena } from "@/features/historia/poster-cena";
+import { SecaoComoFunciona, SecaoDuvidasELojas, SecaoKits } from "@/features/home/secoes";
 import { TextoCena1, TextoCena2, TextoCena3, TextoCena4 } from "@/features/historia/textos";
 import { getFeaturedProducts, getProductBySlug } from "@/lib/dados/produtos";
 
@@ -26,17 +30,26 @@ export default async function Home() {
       />
 
       <section id="destaques" className="mx-auto max-w-7xl px-5 pt-4 pb-20 md:px-8 lg:px-12" aria-labelledby="titulo-destaques">
-        <h2 id="titulo-destaques" className="text-h2 font-bold text-oliva">
-          Destaques
-        </h2>
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="titulo-destaques" className="text-h2 font-bold text-oliva">
+            Destaques
+          </h2>
+          <Link href="/cardapio" className="inline-flex min-h-11 items-center font-medium text-oliva underline underline-offset-4">
+            Ver todos
+          </Link>
+        </div>
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {destaques.map((p) => (
             <li key={p.id}>
-              <CartaoProduto produto={p} />
+              <CartaoProduto produto={p} acao={<BotaoAdicionar produto={p} className="w-full" />} />
             </li>
           ))}
         </ul>
       </section>
+      <SecaoKits />
+      <SecaoComoFunciona />
+      <SecaoDuvidasELojas />
+      <MiniCarrinho />
     </>
   );
 }

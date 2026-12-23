@@ -1,5 +1,13 @@
 import Link from "next/link";
+import { BotaoCarrinho } from "@/features/carrinho/botao-carrinho";
 import { Simbolo } from "./logo";
+
+const LINKS = [
+  { href: "/cardapio", rotulo: "Cardápio" },
+  { href: "/monte-seu-kit", rotulo: "Monte seu kit" },
+  { href: "/#lojas", rotulo: "Nossas lojas" },
+  { href: "/#duvidas", rotulo: "Dúvidas" },
+] as const;
 
 export function Cabecalho() {
   return (
@@ -11,13 +19,24 @@ export function Cabecalho() {
             <span className="text-cobre-texto">Mesa</span> <span className="text-cinza-oliva">Divina</span>
           </span>
         </Link>
-        <nav aria-label="Principal">
+        <nav aria-label="Principal" className="flex items-center gap-1 lg:gap-2">
+          {/* celular: só Cardápio + carrinho (os outros destinos estão na home e no rodapé) */}
           <Link
             href="/cardapio"
-            className="inline-flex min-h-11 items-center rounded-full bg-oliva px-5 font-medium text-creme transition-colors hover:bg-oliva-escuro"
+            className="inline-flex min-h-11 items-center rounded-full px-3 font-medium text-oliva hover:bg-salvia-claro lg:hidden"
           >
             Cardápio
           </Link>
+          <ul className="hidden items-center gap-1 lg:flex">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-11 items-center rounded-full px-4 font-medium text-oliva hover:bg-salvia-claro">
+                  {l.rotulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <BotaoCarrinho />
         </nav>
       </div>
     </header>

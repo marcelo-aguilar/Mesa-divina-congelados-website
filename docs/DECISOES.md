@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 3 concluída (23/12/2026): história 3D completa na home (cenas 1–4). Usuário abriu a cena 1 no celular e aprovou ("parece que está ficando bom"), sem números medidos. Próxima: 4 (loja). **Deploy (Vercel) só no final**, a pedido do usuário.
+**Fase atual:** 4 concluída (23/12/2026): loja completa (cardápio com filtros na URL, ficha, monte seu kit, carrinho em gaveta, checkout simulado com recálculo no servidor, confirmação) e seções finais da home. Próxima: 5 (banco). **Deploy (Vercel) só no final**, a pedido do usuário.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -133,6 +133,21 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | E18 | Canvas para de renderizar quando a cena 4 termina ou a seção sai da tela | Economia de bateria; desmontar o canvas fica para a Fase 6, se o celular pedir |
 
 Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fps, p5 141, 7 draw calls, ~5,2 mil triângulos, 1º frame 3D ≈ 1,0 s, LCP ≈ 0,7 s, CLS 0. **Não substitui o teste no celular.**
+
+## Decisões da Fase 4 (loja)
+
+| # | Decisão | Motivo |
+|---|---|---|
+| L1 | O layout entrega o catálogo (12 itens, `use cache`) a um contexto no cliente; cardápio, kit e gaveta filtram e calculam no navegador com as MESMAS funções puras de `lib/` | Filtro instantâneo; a URL continua sendo a fonte da verdade (`router.replace`, busca com 300 ms) |
+| L2 | Checkout: Server Action `confirmarPedido` revalida o formulário (mesmo esquema zod) e recalcula preços, kits, frete e mínimo a partir da camada de dados; o navegador só manda ids e quantidades | Briefing: nunca confiar no preço do cliente |
+| L3 | Pedido simulado: nada é cobrado nem enviado; o resultado fica no `sessionStorage` para a página de confirmação | Protótipo sem backend de pedidos (Fase 5 decide se grava no banco) |
+| L4 | Busca de CEP no navegador (ViaCEP, 4 s de limite); se falhar, endereço à mão | Wireframe §6; o CEP vai só ao serviço público de CEP |
+| L5 | Gaveta do carrinho, folha de filtros e "Ver escolhas" do kit usam o Sheet do shadcn (Base UI): foco preso, Esc fecha, foco volta. Bottom sheet no celular, lateral a partir de 768 px | Acessibilidade pronta e testada |
+| L6 | "Avise-me" (esgotado) abre o WhatsApp de SJC com mensagem pronta | Único número confirmado (C5) |
+| L7 | O cabeçalho no checkout continua o mesmo (o wireframe pedia versão reduzida); há "← Voltar ao cardápio" e a faixa "Simulação" | Simplicidade; revisar na Fase 6 |
+| L8 | Slug de produto inexistente: o conteúdo é sempre "não encontrado", mas a 1ª visita pode sair com status 200 (o Next já transmitiu o começo da página) | Comportamento do Cache Components; site é noindex. Revisar na Fase 6 |
+| L9 | E2E com Playwright usando o Chrome da máquina, contra o build de produção: desktop, celular e "sem WebGL" (17 testes) | Briefing: fluxo completo e loja funcionando sem 3D |
+| L10 | Home ganhou Kits, Como funciona, Dúvidas e Nossas lojas só com fatos do rótulo/Instagram; valores comerciais com "ⓘ provisório" | Sem inventar dados |
 
 Documentos 1B: `docs/fase-1b/04-direcao-visual.md`, `05-storyboard-3d.md`, `06-wireframes.md`, `07-riscos-3d.md`.
 

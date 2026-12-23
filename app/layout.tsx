@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Great_Vibes, Jost } from "next/font/google";
 import { Cabecalho } from "@/components/site/cabecalho";
 import { Rodape } from "@/components/site/rodape";
+import { AvisoCarrinho } from "@/features/carrinho/aviso-carrinho";
+import { GavetaCarrinho } from "@/features/carrinho/gaveta-carrinho";
+import { HidratarCarrinho } from "@/features/carrinho/hidratacao";
+import { ProvedorCatalogo } from "@/features/loja/catalogo-cliente";
+import { RastrearNavegacao } from "@/features/loja/navegacao";
+import { getProducts } from "@/lib/dados/produtos";
 import "./globals.css";
 
 const jost = Jost({ subsets: ["latin"], variable: "--font-jost", display: "swap" });
@@ -29,7 +36,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const produtos = await getProducts();
   return (
     <html lang="pt-BR" className={`${jost.variable} ${greatVibes.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -39,11 +47,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Pular para o conteúdo
         </a>
-        <Cabecalho />
-        <main id="conteudo" className="flex-1">
-          {children}
-        </main>
-        <Rodape />
+        <ProvedorCatalogo produtos={produtos}>
+          <HidratarCarrinho />
+          <Suspense>
+            <RastrearNavegacao />
+          </Suspense>
+          <Cabecalho />
+          <main id="conteudo" className="flex-1">
+            {children}
+          </main>
+          <Rodape />
+          <GavetaCarrinho />
+          <AvisoCarrinho />
+        </ProvedorCatalogo>
       </body>
     </html>
   );

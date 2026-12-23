@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { abrirCarrinho } from "./auxiliares";
+
+test("filtros vivem na URL e sobrevivem a recarregar", async ({ page }) => {
+  await page.goto("/cardapio?selos=sem-gluten");
+  const filtroSG = page.getByRole("checkbox", { name: "Sem glúten" }).filter({ visible: true });
+  if (await filtroSG.count()) await expect(filtroSG.first()).toBeChecked();
+  await expect(page.getByRole("button", { name: /Sem glúten.*remover filtro/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Doces" }).click();
+  await expect(page).toHaveURL(/categoria=doces/);
+  await expect(page).toHaveURL(/selos=sem-gluten/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Doces" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByLabel("Buscar prato ou ingrediente").fill("xyz inexistente");
+  await expect(page.getByText("Nenhum prato com esses filtros.")).toBeVisible();
+  await page.getByRole("button", { name: "Limpar tudo" }).last().click();
+  await expect(page).toHaveURL(/\/cardapio$/);
+});
+
+test("ficha do produto: adicionar com quantidade e voltar ao cardápio", async ({ page }) => {
+  await page.goto("/cardapio?categoria=marmitas");
+  await page.getByRole("link", { name: "Carne Desfiada com Purê" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Carne Desfiada com Purê" })).toBeVisible();
+  await expect(page.getByText("proteína", { exact: true }).first()).toBeVisible();
+
+  const compra = page.getByRole("group", { name: "Quantidade de Carne Desfiada com Purê" }).filter({ visible: true });
+  await compra.getByRole("button", { name: /^Aumentar/ }).click();
+  await page.getByRole("button", { name: "Adicionar", exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole("button", { name: "Carrinho, 2 itens" })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Trilha" }).getByRole("link", { name: "Cardápio" }).click();
+  await expect(page).toHaveURL(/\/cardapio\?categoria=marmitas/);
+});
+
+test("produto inexistente mostra 404 com destaques", async ({ page }) => {
+  // O status pode sair 200 na 1ª visita (o Next já transmitiu o início da página antes do notFound);
+  // o conteúdo é sempre o de "não encontrado". Revisar na Fase 6 (docs/DECISOES.md).
+  await page.goto("/produto/nao-existe");
+  await expect(page.getByRole("heading", { name: "Esse prato não está no cardápio." })).toBeVisible();
+});
+
+test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ page }) => {
+  await page.goto("/monte-seu-kit");
+  await page.getByRole("button", { name: /^5 pratos/ }).click();
+  await expect(page).toHaveURL(/tamanho=5/);
+  const adicionarKit = page.getByRole("button", { name: "Adicionar kit" }).filter({ visible: true });
+  await expect(adicionarKit).toBeDisabled();
+
+  const card = page.getByRole("article").filter({ hasText: "Canja de Frango" });
+  await card.getByRole("button", { name: /Adicionar/ }).click();
+  for (let i = 0; i < 4; i++) await card.getByRole("button", { name: /^Aumentar/ }).click();
+  // kit completo: não deixa passar do tamanho
+  await expect(card.getByRole("button", { name: /Kit completo/ })).toBeDisabled();
+  await adicionarKit.click();
+  await expect(page.getByText("Kit 5 adicionado")).toBeVisible();
+
+  await abrirCarrinho(page);
+  await expect(page.getByRole("dialog").getByText("Kit 5 refeições")).toBeVisible();
+});
+
+test("home com 3D: primeira dobra usável antes do canvas e sem erros no console", async ({ page }) => {
+  const erros: string[] = [];
+  page.on("pageerror", (e) => erros.push(String(e)));
+  page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver cardápio", exact: true }).first()).toBeVisible();
+  await page.mouse.wheel(0, 3000);
+  await page.waitForTimeout(1500);
+  expect(erros).toEqual([]);
+});
