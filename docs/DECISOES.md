@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 5 concluída no código (23/12/2026): esquema, migração, semente e repositório PostgreSQL (Drizzle) testados num Postgres local; falta só criar o projeto Supabase e pôr a DATABASE_URL (precisa da autorização do usuário). Próxima: 6 (polimento). **Deploy (Vercel) só no final**, a pedido do usuário.
+**Fase atual:** 5 concluída (23/12/2026): Supabase "mesa-divina-congelados" com tabelas (migração 0000 registrada para o Drizzle) e os 12 produtos; Security Advisor só aponta "RLS sem política", que é intencional (B3). Falta a DATABASE_URL no .env.local. Próxima: 6 (polimento). **Deploy (Vercel) só no final**, a pedido do usuário.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -64,7 +64,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | P19 | Endereço da loja de Guaratinguetá | Seção "Nossas lojas" | Aparece "a confirmar" |
 | P14 | Para o site final: selos e alergênicos de cada produto conferidos com os rótulos reais | Site final | Registrado |
 | P20 | Arquivo do rótulo (PDF/AI/PNG) da Coxinha Lowcarb, para trocar o rótulo redesenhado da cena 3D | Cena 1 | Não bloqueia |
-| P21 | Autorizar a criação do projeto Supabase "mesa-divina" (plano gratuito) na organização ligada ao Claude, ou passar uma DATABASE_URL própria | Fase 5 | Não bloqueia: sem ela o site usa os mocks |
+| P21 | ~~Projeto Supabase~~ criado pelo usuário (mesa-divina-congelados, us-east-2) em 23/12; tabelas e 12 produtos carregados. Falta o usuário colar a DATABASE_URL (com a senha) no .env.local | Fase 5 | Não bloqueia: sem ela o site usa os mocks |
 
 ## Decisões pequenas registradas
 
