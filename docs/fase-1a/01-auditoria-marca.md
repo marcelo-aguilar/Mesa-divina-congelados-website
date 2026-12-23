@@ -18,7 +18,7 @@ Caminhos abreviados: `cong/` = `referencias/instagram-mesadivinacongelados/`, `s
 | **Logo — símbolo** | Quadrado dividido: à esquerda uma **impressão digital** em linhas cobre; à direita um **ramo/folha com nervuras** em verde-oliva acinzentado, traço fino | `referencias/LOGO.jpg`, `sjc/perfil.jpg` | Confirmado |
 | **Logo — texto** | "MESA / DIVINA" em 2 linhas, maiúsculas, sans geométrica leve, **tracking muito largo**; "MESA" cobre, "DIVINA" cinza-oliva | idem | Confirmado |
 | Logo — variações | Perfil principal usa só o símbolo, verde-escuro sobre sálvia, em círculo; logo completo aparece em selo creme de cantos arredondados nos posts e nos rótulos | `cong/perfil.jpg`, `sjc/post-01-DhBUkcvhTtv.jpg` | Confirmado |
-| Logo — arquivo | Só há versões de 150 px em JPG. Serve como referência e placeholder pequeno, não para o hero | todos | Confirmado |
+| Logo — arquivo | Só há versões de 150 px em JPG. **Versão vetorizada fielmente** em `referencias/logo-vetorizado/` (logo completo e símbolo) | todos | Confirmado; vetor aprovado pelo usuário |
 | **Paleta do logo** | Cobre **#987452** (escuro #7A5F4A); verde-oliva **#606153**; cinza-oliva **#6E6F65**; fundo #FFFFFF | `referencias/LOGO.jpg` | Confirmado (hex medidos num JPG suavizado; os reais devem ser um pouco mais escuros e saturados) |
 | Paleta do template atual | Verde-oliva **#3D4925** (títulos e botão), cobre **#AB6B31** (script e sobretítulo), creme **#F1EDE2** / selo **#F8F2E6** | `sjc/post-01-DhBUkcvhTtv.jpg`, `sjc/post-03-DgvACCaxhY8.jpg` | Confirmado (o template mais recente e coeso) |
 | Paleta dos destaques | Família quente separada: vermelho #C92311, coral #FC694F, mostarda #F3BA25, bordô #762114, verde #24482E, creme #F8EDCA | `cong/destaque-*.jpg` | Confirmado, mas **não conversa com o logo** |
@@ -42,7 +42,7 @@ Caminhos abreviados: `cong/` = `referencias/instagram-mesadivinacongelados/`, `s
 | ⚠ Diferencial × rótulo | O **Pastel Integral de Brócolis** declara farinha integral, queijo muçarela e açúcar mascavo, e "**Contém glúten, leite e soja**" | `sjc/post-01-DhBUkcvhTtv.jpg` (conferido) | Confirmado: **contradiz "vale para todos"** |
 | Loja SJC | Rua Bambuí, 464, Jardim Satélite, São José dos Campos. Freezers de autoatendimento, faz entregas e vende para retirar | `sjc/post-01`, `sjc/post-03`, `sjc/post-05` | Confirmado |
 | Pedido hoje | WhatsApp; "cardápio atualizado diariamente pelo WhatsApp e stories"; "na loja e por encomenda" | `cong/post-01`, `sjc/post-08` | Confirmado |
-| ⚠ Segunda loja | **Caraguatatuba não aparece** em nenhum texto coletado. Um post de 15/10/2026 diz "Venha conhecer nosso **container saudável em Guaratinguetá**!" | `cong/post-07-Deg01TmRNHX` | Confirmado o texto; a cidade precisa ser checada |
+| Segunda loja | "Container saudável em **Guaratinguetá**" | `cong/post-07-Deg01TmRNHX` | Confirmado (e confirmado pelo usuário) |
 | ⚠ Outra marca | O perfil principal leva ao site **nutrisetti.com.br** e cita "Nutri Setti" em legendas de 2025 | bio e `cong/post-02` | Confirmado; relação com a Mesa Divina: Não identificado |
 | Dona | Patricia Medeiros Sette (@patysette, verificado) aparece em reels e coassina posts | grade dos dois perfis | Confirmado (e confirmado pelo usuário) |
 

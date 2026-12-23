@@ -22,7 +22,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | C5 | Perfis: @mesadivinacongelados ("Te ajudo a comer saudável com sabor") e @mesadivinasjc ("O natural que faz bem todos os dias") | Instagram, 23/12/2026 |
 | C6 | Linhas citadas nas bios: marmitas, congelados, caldos, snacks, doces sem açúcar | Instagram |
 | C7 | Canal atual de pedido: WhatsApp (link nas duas bios) | Instagram |
-| C8 | **Duas lojas: São José dos Campos e Caraguatatuba** (SP) | Usuário, 23/12/2026 |
+| C8 | **Duas lojas: São José dos Campos e Guaratinguetá** (SP; em Guaratinguetá é um "container saudável") | Usuário, 23/12/2026; post de 15/10/2026 |
 | C9 | **Patricia Medeiros Sette é a dona** | Usuário, 23/12/2026 |
 | C10 | **"Método Vida Leve 360°" não aparece no site** | Usuário, 23/12/2026 |
 | C11 | Loja SJC: Rua Bambuí, 464, Jardim Satélite; freezers de autoatendimento; entrega e retirada | @mesadivinasjc |
@@ -36,7 +36,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 |---|---|---|
 | D1 | Vende **avulso e em kits** (Monte seu kit de livre escolha + kits sugeridos) | Usuário: "considere que vende os 2" |
 | D2 | **Preço igual nas duas lojas**; um catálogo só | Usuário: "padronize os preços" |
-| D3 | Todos os produtos sem glúten, sem leite e sem açúcar — **em revisão (P16)**: um rótulo real contradiz | Usuário: "considere que vale pra todos" |
+| D3 | Comunicação: **"opções sem glúten, sem leite e sem açúcar"**; cada produto tem os próprios selos (sem glúten / sem lactose / sem açúcar), que também viram filtros no cardápio. Nunca "todos os produtos são…" | Usuário aprovou em 23/12/2026 (substitui "vale pra todos", contradito pelo rótulo do Pastel Integral) |
 | D4 | **Todos os produtos são autorais** (nada de revenda) | Usuário |
 
 ## Suposições (valem até alguém confirmar)
@@ -53,9 +53,6 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
 | # | Pendência | Bloqueia | Situação |
 |---|---|---|---|
-| P1 | Logo em vetor (só existe JPG de 150 px). Proposta: vetorizar fielmente, sem redesenhar | Hero e header | Aguardando seu ok |
-| P15 | **Segunda loja: Caraguatatuba ou Guaratinguetá?** Post de 15/10/2026 cita "container saudável em Guaratinguetá"; Caraguatatuba não aparece em nada coletado | Seção "Nossas lojas", checkout | Aguardando você |
-| P16 | **"Sem glúten/leite/açúcar em todos" é contradito pelo rótulo do Pastel Integral** (contém glúten, leite, açúcar mascavo). Proposta: "opções sem glúten, sem leite e sem açúcar" + selos por produto | Selos, filtros, textos | Aguardando você |
 | P17 | Relação com a marca "Nutri Setti" (nutrisetti.com.br no perfil principal) | Nada no protótipo (não citar) | Informativo |
 | P3 | Valor do frete e do pedido mínimo | Nada (provisório no config) | Desconhecido |
 | P9 | Sites de design de que você gosta | Opcional | Em aberto |
@@ -63,7 +60,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | P11 | Entrega agendada por dia/janela ou sob encomenda? | Checkout | Proposta: escolher dia, provisório |
 | P12 | Validade, conservação e preparo padrão | Ficha do produto | Proposta: textos ilustrativos |
 | P13 | Abrir os 5 sites de referência no celular e dar opinião | Direção da 1B | Opcional |
-| P14 | Para o site final (não o protótipo): validar com a empresa "sem glúten/leite/açúcar" em todos os itens, por causa das regras de rotulagem | Site final | Registrado |
+| P14 | Para o site final: selos e alergênicos de cada produto conferidos com os rótulos reais | Site final | Registrado |
 
 ## Decisões pequenas registradas
 
@@ -72,6 +69,7 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | 23/12/2026 | Documentos da fase 1A em `docs/fase-1a/` | Organização |
 | 23/12/2026 | Chrome (extensão) indisponível: coleta do Instagram feita por agente com navegador controlado (Playwright) | Pedido do usuário para pegar as referências direto |
 | 23/12/2026 | Fotos coletadas ficam fora do git (repo público, conteúdo da marca e de terceiros); só INDEX.md e análise são versionados | Direitos de imagem |
+| 23/12/2026 | Logo vetorizado fielmente a partir do JPG (sem redesenho) para uso em tamanho grande | Aprovado pelo usuário |
 | 23/12/2026 | A dona pode aparecer numa seção "Quem faz" (proposta, se houver foto pública dela ligada à marca) | Dá rosto à marca; avaliar na 1B |
 
 Documentos: `docs/fase-1a/01-auditoria-marca.md`, `02-referencias-design.md`, `03-concorrentes-e-jornada.md`.
