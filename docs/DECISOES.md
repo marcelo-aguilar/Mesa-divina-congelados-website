@@ -151,6 +151,7 @@ Substituem B3, B4 (faixas), E1–E3, E9, E12, E13, E15 e E17.
 | F8 | Potes desenhados com a cor e o nome curto de cada prato (`features/kit/visual.ts`), sem imitar foto; produto novo recebe um visual padrão | Faltam fotos de 4 dos 5 pratos do kit |
 | F9 | Seção "Quem faz" na home: a digital e o ramo do logo oficial se desenham com o scroll (máscara SVG, sem redesenho), sobre oliva-escuro | Elemento mais próprio da marca; quebra o ritmo todo creme |
 | F10 | Foto e frase da Patricia são **espaço reservado** até ela enviar (`QUEM_FAZ` em `config/loja.ts`); nada é inventado nem copiado do perfil pessoal | Imagem e fala de pessoa real só com material dela |
+| F11 | Cartões de produto com **geada sobre a foto** que derrete a partir do ponto em que o mouse entra (ou com o foco do teclado; no toque, conforme o cartão sobe na tela). Textura WebP procedural única + máscara CSS (`.geada` em `globals.css`) | Leva o gelo da abertura para a loja toda. O centro da foto fica visível e nome, preço e botão nunca são cobertos |
 
 ## Decisões da Fase 4 (loja)
 

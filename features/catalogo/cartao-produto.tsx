@@ -4,6 +4,7 @@ import type { Produto } from "@/lib/catalogo/tipos";
 import { formatarPreco } from "@/lib/dinheiro";
 import { cn } from "@/lib/utils";
 import { linkWhatsapp } from "@/lib/whatsapp";
+import { Geada } from "./geada";
 import { ImagemProduto } from "./imagem-produto";
 import { Selos } from "./selos";
 
@@ -28,14 +29,15 @@ export function CartaoProduto({ produto, acao, prioridadeImagem = false, nivelTi
   const href = `/produto/${produto.slug}`;
   const aviseMe = linkWhatsapp(`Olá! Quando o(a) ${produto.nome} volta ao estoque?`);
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
-      <Link href={href} tabIndex={-1} aria-hidden className="relative block">
+    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel transition-shadow duration-300 hover:shadow-quente">
+      <Link href={href} tabIndex={-1} aria-hidden className="relative block overflow-hidden">
         <ImagemProduto
           produto={produto}
           sizes={sizes ?? "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
           priority={prioridadeImagem}
           className={cn(esgotado && "opacity-55 grayscale-[40%]")}
         />
+        <Geada />
         {esgotado && (
           <span className="absolute top-2 left-2 rounded-full bg-tinta px-2.5 py-1 text-xs font-semibold text-creme">Esgotado</span>
         )}

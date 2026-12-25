@@ -71,6 +71,21 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   await expect(page.getByRole("dialog").getByText("Kit 5 refeições")).toBeVisible();
 });
 
+test("cartão de produto: a geada derrete e não atrapalha o clique na foto", async ({ page, isMobile }) => {
+  await page.goto("/cardapio?categoria=salgados");
+  const card = page.getByRole("article").filter({ hasText: "Coxinha Lowcarb de Frango" });
+  const degelo = () => card.locator(".geada").evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--degelo")));
+  if (!isMobile) {
+    expect(await degelo()).toBe(-30);
+    await card.hover();
+    await expect.poll(degelo).toBe(130);
+    await page.mouse.move(0, 0);
+    await expect.poll(degelo).toBe(-30);
+  }
+  await card.locator(".geada").click();
+  await expect(page).toHaveURL(/\/produto\/coxinha-lowcarb-frango/);
+});
+
 test("quem faz: a digital do logo se completa com o scroll", async ({ page }) => {
   await page.goto("/");
   const simbolo = page.locator("#quem-faz svg[data-tracado]");
