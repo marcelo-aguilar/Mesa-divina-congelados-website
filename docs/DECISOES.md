@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Em andamento: 6 (polimento; abertura 3D refeita em 25/12/2026, na branch `fase-6/abertura-degelo`); cada melhoria vai ao ar com `npx vercel deploy --prod`.
+**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Em andamento: 6 (polimento; abertura 3D refeita e publicada em 25/12/2026, na branch `fase-6/abertura-degelo`); cada melhoria vai ao ar com `npx vercel deploy --prod`.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
