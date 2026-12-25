@@ -5,6 +5,7 @@ import { MiniCarrinho } from "@/features/carrinho/mini-carrinho";
 import { CartaoProduto } from "@/features/catalogo/cartao-produto";
 import { Historia } from "@/features/historia/historia";
 import { PosterCena } from "@/features/historia/poster-cena";
+import { SecaoQuemFaz } from "@/features/home/quem-faz";
 import { SecaoComoFunciona, SecaoDuvidasELojas, SecaoKits } from "@/features/home/secoes";
 import { TITULO_HOME, TextoCena1, TextoCena2, TextoCena3, TextoCena4 } from "@/features/historia/textos";
 import { getFeaturedProducts, getProductBySlug } from "@/lib/dados/produtos";
@@ -48,6 +49,7 @@ export default async function Home() {
         </ul>
       </section>
       <SecaoKits />
+      <SecaoQuemFaz />
       <SecaoComoFunciona />
       <SecaoDuvidasELojas />
       <MiniCarrinho />

@@ -71,6 +71,16 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   await expect(page.getByRole("dialog").getByText("Kit 5 refeições")).toBeVisible();
 });
 
+test("quem faz: a digital do logo se completa com o scroll", async ({ page }) => {
+  await page.goto("/");
+  const simbolo = page.locator("#quem-faz svg[data-tracado]");
+  await expect(simbolo).toHaveAttribute("data-tracado", "0.00");
+  await simbolo.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(simbolo).toHaveAttribute("data-tracado", "1.00");
+  await expect(simbolo.locator("[data-digital]")).not.toHaveAttribute("mask", /./);
+  await expect(page.getByText("Patricia Medeiros Sette")).toBeVisible();
+});
+
 test("home com 3D: abre só com os alimentos, o texto surge com o scroll e não há erros no console", async ({ page }) => {
   const erros: string[] = [];
   page.on("pageerror", (e) => erros.push(String(e)));

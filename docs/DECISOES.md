@@ -149,6 +149,8 @@ Substituem B3, B4 (faixas), E1–E3, E9, E12, E13, E15 e E17.
 | F6 | Sem WebGL, movimento reduzido, falha ao baixar o GLB ou perda de contexto: versão estática com imagem do próprio canvas | A loja nunca depende do 3D |
 | F7 | "Monte seu kit" virou um **freezer**: 1 gaveta a cada 5 pratos; o pote voa do cartão até a vaga, tocar num pote o tira, a porta de vidro fecha com o kit completo. Só HTML/CSS e Web Animations (`features/kit/freezer.tsx`, `voar.ts`) | Segunda cena marcante da loja, leve no celular e acessível; as regras do kit não mudaram |
 | F8 | Potes desenhados com a cor e o nome curto de cada prato (`features/kit/visual.ts`), sem imitar foto; produto novo recebe um visual padrão | Faltam fotos de 4 dos 5 pratos do kit |
+| F9 | Seção "Quem faz" na home: a digital e o ramo do logo oficial se desenham com o scroll (máscara SVG, sem redesenho), sobre oliva-escuro | Elemento mais próprio da marca; quebra o ritmo todo creme |
+| F10 | Foto e frase da Patricia são **espaço reservado** até ela enviar (`QUEM_FAZ` em `config/loja.ts`); nada é inventado nem copiado do perfil pessoal | Imagem e fala de pessoa real só com material dela |
 
 ## Decisões da Fase 4 (loja)
 

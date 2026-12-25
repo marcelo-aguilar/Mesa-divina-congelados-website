@@ -76,6 +76,17 @@ export const KITS = {
   categoriasPermitidas: ["marmitas", "caldos"] as const,
 } as const;
 
+/**
+ * Seção "Quem faz". Nome confirmado (docs/DECISOES.md, C9). Foto e frase só entram com
+ * material dela: enquanto forem null, a tela mostra o espaço reservado.
+ */
+export const QUEM_FAZ: { nome: string; papel: string; foto: string | null; frase: string | null } = {
+  nome: "Patricia Medeiros Sette",
+  papel: "Dona da Mesa Divina",
+  foto: null, // ex.: "/images/patricia.webp" (retrato 4:5)
+  frase: null,
+};
+
 export const FORMAS_DE_PAGAMENTO = [
   { id: "pix", nome: "Pix" },
   { id: "cartao", nome: "Cartão de crédito" },
