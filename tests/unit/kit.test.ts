@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   adicionarAoKit,
   podeEntrarNoKit,
+  potesDoKit,
   removerDoKit,
   situacaoDoKit,
   unidadesQueSobram,
@@ -39,6 +40,12 @@ describe("monte seu kit", () => {
     const s = situacaoDoKit(5, [{ produtoId: "p01", quantidade: 5 }], produtosPorId);
     expect(s.produtosInvalidos).toEqual(["p01"]);
     expect(s.completo).toBe(false);
+  });
+
+  it("vira um pote por vaga, com chave única e sem passar do tamanho", () => {
+    const itens = [{ produtoId: "p05", quantidade: 2 }, { produtoId: "p08", quantidade: 4 }];
+    expect(potesDoKit(itens, 10).map((p) => p.chave)).toEqual(["p05-1", "p05-2", "p08-1", "p08-2", "p08-3", "p08-4"]);
+    expect(potesDoKit(itens, 5)).toHaveLength(5);
   });
 
   it("ao reduzir o tamanho, avisa o que sobra em vez de apagar", () => {

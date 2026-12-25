@@ -2,6 +2,8 @@ import { MapPin, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Provisorio } from "@/components/site/provisorio";
 import { KITS, LOJAS } from "@/config/loja";
+import { Freezer } from "@/features/kit/freezer";
+import { amostraDeVagas } from "@/features/kit/visual";
 import { CATEGORIAS } from "@/lib/catalogo/tipos";
 import { linkWhatsapp } from "@/lib/whatsapp";
 import { Duvidas } from "./duvidas";
@@ -15,14 +17,15 @@ export function SecaoKits() {
     <section id="kits" aria-labelledby="titulo-kits" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-16 md:px-8 lg:px-12">
       <p className={sobre}>para a semana</p>
       <h2 id="titulo-kits" className={titulo}>
-        Kits: você escolhe os pratos
+        Seu freezer cheio do que você gosta
       </h2>
       <p className="mt-2 text-cinza-oliva">
-        Vale para {categorias.join(" e ")}. <Provisorio texto="Tamanhos, descontos e categorias dos kits são provisórios no protótipo." />
+        Monte um kit com os pratos que quiser. Vale para {categorias.join(" e ")}. <Provisorio texto="Tamanhos, descontos e categorias dos kits são provisórios no protótipo." />
       </p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-3">
         {KITS.tamanhos.map((t) => (
-          <li key={t.quantidade} className="flex flex-col rounded-[var(--radius-card)] border border-linha bg-papel p-6">
+          <li key={t.quantidade} className="flex flex-col justify-end rounded-[var(--radius-card)] border border-linha bg-papel p-6">
+            <Freezer mini tamanho={t.quantidade} vagas={amostraDeVagas(t.quantidade)} className="mb-5" />
             <p className="text-3xl font-extrabold text-oliva">Kit {t.quantidade}</p>
             <p className="mt-1 text-cinza-oliva">
               {t.quantidade} pratos · <strong className="text-sucesso">{t.descontoPercentual}% off</strong>

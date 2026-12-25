@@ -72,3 +72,19 @@ export function situacaoDoKit(
 export function unidadesQueSobram(itens: readonly ItemCarrinho[], novoTamanho: number): number {
   return Math.max(unidadesNoKit(itens) - novoTamanho, 0);
 }
+
+/** Pratos por gaveta do freezer: kits de 5, 10 e 15 têm 1, 2 e 3 gavetas. */
+export const PRATOS_POR_GAVETA = 5;
+
+export interface Pote {
+  /** Única por unidade ("p05-2" = segundo p05): identifica o pote que acabou de entrar. */
+  chave: string;
+  produtoId: string;
+}
+
+/** Abre as quantidades em potes, um por vaga. O que passar do tamanho não cabe no freezer. */
+export function potesDoKit(itens: readonly ItemCarrinho[], tamanho: number): Pote[] {
+  return itens
+    .flatMap((i) => Array.from({ length: i.quantidade }, (_, n) => ({ chave: `${i.produtoId}-${n + 1}`, produtoId: i.produtoId })))
+    .slice(0, tamanho);
+}

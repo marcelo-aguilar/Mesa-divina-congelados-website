@@ -53,6 +53,17 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   for (let i = 0; i < 4; i++) await card.getByRole("button", { name: /^Aumentar/ }).click();
   // kit completo: não deixa passar do tamanho
   await expect(card.getByRole("button", { name: /Kit completo/ })).toBeDisabled();
+  // no computador o freezer está à vista: porta fechada com 5 potes; tirar pela quantidade reabre
+  const freezer = page.locator("[data-freezer]").filter({ visible: true });
+  if (await freezer.count()) {
+    await expect(freezer).toHaveAttribute("data-freezer", "fechado");
+    await expect(freezer.locator("[data-pote]")).toHaveCount(5);
+    await card.getByRole("button", { name: /^Diminuir/ }).click();
+    await expect(freezer).toHaveAttribute("data-freezer", "aberto");
+    await freezer.getByRole("button", { name: "Tirar Canja de Frango do freezer" }).first().click();
+    await expect(freezer.locator("[data-pote]")).toHaveCount(3);
+    for (let i = 0; i < 2; i++) await card.getByRole("button", { name: /^Aumentar/ }).click();
+  }
   await adicionarKit.click();
   await expect(page.getByText("Kit 5 adicionado")).toBeVisible();
 

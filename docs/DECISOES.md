@@ -147,6 +147,8 @@ Substituem B3, B4 (faixas), E1–E3, E9, E12, E13, E15 e E17.
 | F4 | Bandeja, ingredientes e prato em código removidos; a cena 2 mostra a **foto real** da embalagem | Mesma crítica de qualidade; a foto lista os ingredientes reais |
 | F5 | O `<h1>` acessível fica sempre no DOM; as letras animadas são `aria-hidden`. O texto visual não aparece na abertura; o menu com "Cardápio" sim | Pedido do usuário sem perder leitor de tela e buscadores |
 | F6 | Sem WebGL, movimento reduzido, falha ao baixar o GLB ou perda de contexto: versão estática com imagem do próprio canvas | A loja nunca depende do 3D |
+| F7 | "Monte seu kit" virou um **freezer**: 1 gaveta a cada 5 pratos; o pote voa do cartão até a vaga, tocar num pote o tira, a porta de vidro fecha com o kit completo. Só HTML/CSS e Web Animations (`features/kit/freezer.tsx`, `voar.ts`) | Segunda cena marcante da loja, leve no celular e acessível; as regras do kit não mudaram |
+| F8 | Potes desenhados com a cor e o nome curto de cada prato (`features/kit/visual.ts`), sem imitar foto; produto novo recebe um visual padrão | Faltam fotos de 4 dos 5 pratos do kit |
 
 ## Decisões da Fase 4 (loja)
 
