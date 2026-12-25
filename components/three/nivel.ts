@@ -8,15 +8,17 @@ interface NavegadorComExtras extends Navigator {
 export interface ConfigNivel {
   dpr: [number, number];
   cristais: number;
-  nevoa: boolean;
-  texturaRotulo: number;
-  sombra: boolean;
+  /** Fração dos alimentos grandes e quantidade de miúdos (ervilhas e mirtilos). */
+  alimentos: number;
+  miudos: number;
+  /** Lado do mapa de sombra (0 = sem sombra). */
+  sombra: number;
 }
 
 export const CONFIG_NIVEL: Record<Exclude<Nivel, "estatico">, ConfigNivel> = {
-  alto: { dpr: [1, 2], cristais: 400, nevoa: true, texturaRotulo: 1536, sombra: true },
-  medio: { dpr: [1, 1.5], cristais: 120, nevoa: true, texturaRotulo: 1024, sombra: true },
-  leve: { dpr: [1, 1], cristais: 0, nevoa: false, texturaRotulo: 768, sombra: false },
+  alto: { dpr: [1, 2], cristais: 400, alimentos: 1, miudos: 110, sombra: 2048 },
+  medio: { dpr: [1, 1.5], cristais: 120, alimentos: 0.7, miudos: 60, sombra: 1024 },
+  leve: { dpr: [1, 1], cristais: 0, alimentos: 0.5, miudos: 30, sombra: 0 },
 };
 
 const NIVEIS: Nivel[] = ["alto", "medio", "leve", "estatico"];

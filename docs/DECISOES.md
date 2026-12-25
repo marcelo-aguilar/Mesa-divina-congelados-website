@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Próxima: 6 (polimento); cada melhoria vai ao ar com `npx vercel deploy --prod`.
+**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Em andamento: 6 (polimento; abertura 3D refeita e publicada em 25/12/2026, na branch `fase-6/abertura-degelo`); cada melhoria vai ao ar com `npx vercel deploy --prod`.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -134,6 +134,26 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | E18 | Canvas para de renderizar quando a cena 4 termina ou a seção sai da tela | Economia de bateria; desmontar o canvas fica para a Fase 6, se o celular pedir |
 
 Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fps, p5 141, 7 draw calls, ~5,2 mil triângulos, 1º frame 3D ≈ 1,0 s, LCP ≈ 0,7 s, CLS 0. **Não substitui o teste no celular.**
+
+## Decisões da Fase 6 (abertura 3D refeita, a pedido do usuário em 25/12/2026)
+
+Substituem B3, B4 (faixas), E1–E3, E9, E12, E13, E15 e E17.
+
+| # | Decisão | Motivo |
+|---|---|---|
+| F1 | 12 alimentos em fotogrametria do **Poly Haven (licença CC0**, sem exigência de crédito), reduzidos a ~3 mil triângulos, texturas WebP 512 px, num GLB de 1,1 MB (`public/modelos/alimentos.glb`, meshopt). Ervilhas e mirtilos em código | Usuário achou os elementos em código malfeitos; escaneados resolvem o realismo |
+| F2 | História nova: abre só com o monte congelado (peças entram voando) → o scroll espalha e descongela → título surge letra a letra → alimentos se dissolvem no fundo da página → demais textos | Pedido do usuário |
+| F3 | Geada, casca molhada e dissolução num só shader sobre o material PBR (`material-congelado.ts`); 1 draw call por alimento | Leve e reversível |
+| F4 | Bandeja, ingredientes e prato em código removidos; a cena 2 mostra a **foto real** da embalagem | Mesma crítica de qualidade; a foto lista os ingredientes reais |
+| F5 | O `<h1>` acessível fica sempre no DOM; as letras animadas são `aria-hidden`. O texto visual não aparece na abertura; o menu com "Cardápio" sim | Pedido do usuário sem perder leitor de tela e buscadores |
+| F6 | Sem WebGL, movimento reduzido, falha ao baixar o GLB ou perda de contexto: versão estática com imagem do próprio canvas | A loja nunca depende do 3D |
+| F7 | "Monte seu kit" virou um **freezer**: 1 gaveta a cada 5 pratos; o pote voa do cartão até a vaga, tocar num pote o tira, a porta de vidro fecha com o kit completo. Só HTML/CSS e Web Animations (`features/kit/freezer.tsx`, `voar.ts`) | Segunda cena marcante da loja, leve no celular e acessível; as regras do kit não mudaram |
+| F8 | Potes desenhados com a cor e o nome curto de cada prato (`features/kit/visual.ts`), sem imitar foto; produto novo recebe um visual padrão | Faltam fotos de 4 dos 5 pratos do kit |
+| F9 | Seção "Quem faz" na home: a digital e o ramo do logo oficial se desenham com o scroll (máscara SVG, sem redesenho), sobre oliva-escuro | Elemento mais próprio da marca; quebra o ritmo todo creme |
+| F10 | Foto e frase da Patricia são **espaço reservado** até ela enviar (`QUEM_FAZ` em `config/loja.ts`); nada é inventado nem copiado do perfil pessoal | Imagem e fala de pessoa real só com material dela |
+| F11 | Cartões de produto com **geada sobre a foto** que derrete a partir do ponto em que o mouse entra (ou com o foco do teclado; no toque, conforme o cartão sobe na tela). Textura WebP procedural única + máscara CSS (`.geada` em `globals.css`) | Leva o gelo da abertura para a loja toda. O centro da foto fica visível e nome, preço e botão nunca são cobertos |
+| F12 | Página **/apresentacao** para a dona: fora do menu e dos buscadores, mas **não é secreta** (quem tiver o link abre) | Fechar a conversa sem misturar com a loja |
+| F13 | Comparação "conversa × site" com conversa de exemplo identificada como tal, telas reais do site e calculadora com os números dela. Sem promessa de aumento de vendas; a página diz o que é simulado e o que falta | Não há dados reais da operação; número inventado derrubaria a confiança |
 
 ## Decisões da Fase 4 (loja)
 

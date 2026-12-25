@@ -53,6 +53,17 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   for (let i = 0; i < 4; i++) await card.getByRole("button", { name: /^Aumentar/ }).click();
   // kit completo: não deixa passar do tamanho
   await expect(card.getByRole("button", { name: /Kit completo/ })).toBeDisabled();
+  // no computador o freezer está à vista: porta fechada com 5 potes; tirar pela quantidade reabre
+  const freezer = page.locator("[data-freezer]").filter({ visible: true });
+  if (await freezer.count()) {
+    await expect(freezer).toHaveAttribute("data-freezer", "fechado");
+    await expect(freezer.locator("[data-pote]")).toHaveCount(5);
+    await card.getByRole("button", { name: /^Diminuir/ }).click();
+    await expect(freezer).toHaveAttribute("data-freezer", "aberto");
+    await freezer.getByRole("button", { name: "Tirar Canja de Frango do freezer" }).first().click();
+    await expect(freezer.locator("[data-pote]")).toHaveCount(3);
+    for (let i = 0; i < 2; i++) await card.getByRole("button", { name: /^Aumentar/ }).click();
+  }
   await adicionarKit.click();
   await expect(page.getByText("Kit 5 adicionado")).toBeVisible();
 
@@ -60,14 +71,54 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   await expect(page.getByRole("dialog").getByText("Kit 5 refeições")).toBeVisible();
 });
 
-test("home com 3D: primeira dobra usável antes do canvas e sem erros no console", async ({ page }) => {
+test("cartão de produto: a geada derrete e não atrapalha o clique na foto", async ({ page, isMobile }) => {
+  await page.goto("/cardapio?categoria=salgados");
+  const card = page.getByRole("article").filter({ hasText: "Coxinha Lowcarb de Frango" });
+  const degelo = () => card.locator(".geada").evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--degelo")));
+  if (!isMobile) {
+    expect(await degelo()).toBe(-30);
+    await card.hover();
+    await expect.poll(degelo).toBe(130);
+    await page.mouse.move(0, 0);
+    await expect.poll(degelo).toBe(-30);
+  }
+  await card.locator(".geada").click();
+  await expect(page).toHaveURL(/\/produto\/coxinha-lowcarb-frango/);
+});
+
+test("quem faz: a digital do logo se completa com o scroll", async ({ page }) => {
+  await page.goto("/");
+  const simbolo = page.locator("#quem-faz svg[data-tracado]");
+  await expect(simbolo).toHaveAttribute("data-tracado", "0.00");
+  await simbolo.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(simbolo).toHaveAttribute("data-tracado", "1.00");
+  await expect(simbolo.locator("[data-digital]")).not.toHaveAttribute("mask", /./);
+  await expect(page.getByText("Patricia Medeiros Sette")).toBeVisible();
+});
+
+test("home com 3D: abre só com os alimentos, o texto surge com o scroll e não há erros no console", async ({ page }) => {
   const erros: string[] = [];
   page.on("pageerror", (e) => erros.push(String(e)));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver cardápio", exact: true }).first()).toBeVisible();
-  await page.mouse.wheel(0, 3000);
-  await page.waitForTimeout(1500);
+  await expect(page.locator("canvas")).toBeVisible();
+  const botao = page.getByRole("link", { name: "Ver cardápio", exact: true }).first();
+  await expect(botao).toBeHidden();
+  // a loja continua a um clique, mesmo antes de rolar
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cardápio" }).filter({ visible: true })).toBeVisible();
+  const rolarAte = (p: number) =>
+    page.evaluate((v) => {
+      const s = document.querySelector<HTMLElement>('section[aria-label="Do congelado à mesa"]')!;
+      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * v, behavior: "instant" });
+    }, p);
+  await rolarAte(0.36);
+  await expect(botao).toBeVisible();
+  await expect(page.locator('[data-overlay="0"] [data-letra]').last()).toHaveCSS("opacity", "1");
+  // reversível: voltar ao topo congela de novo e esconde o texto
+  await rolarAte(0);
+  await expect(botao).toBeHidden();
+  await rolarAte(1);
+  await expect(page.getByRole("link", { name: "Ver cardápio completo" })).toBeVisible();
   expect(erros).toEqual([]);
 });

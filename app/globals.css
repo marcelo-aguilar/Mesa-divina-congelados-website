@@ -139,3 +139,45 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Geada dos cartões de produto: uma máscara radial abre o gelo a partir de um ponto. */
+@property --degelo {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -30%;
+}
+.geada {
+  --degelo-x: 50%;
+  --degelo-y: 100%;
+  position: absolute;
+  inset: 0;
+  background: url("/images/geada.webp") center / 100% 100%;
+  -webkit-mask-image: radial-gradient(circle at var(--degelo-x) var(--degelo-y), transparent var(--degelo), #000 calc(var(--degelo) + 30%));
+  mask-image: radial-gradient(circle at var(--degelo-x) var(--degelo-y), transparent var(--degelo), #000 calc(var(--degelo) + 30%));
+  /* volta a congelar mais devagar do que derrete */
+  transition: --degelo 1.6s ease-in-out;
+}
+@media (hover: hover) {
+  article:hover .geada {
+    --degelo: 130%;
+    transition-duration: 0.9s;
+  }
+}
+article:has(:focus-visible) .geada {
+  --degelo: 130%;
+}
+@keyframes degelo {
+  to {
+    --degelo: 130%;
+  }
+}
+/* toque: sem hover, o gelo acompanha a posição do cartão na tela */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .geada {
+      animation: degelo linear both;
+      animation-timeline: view();
+      animation-range: entry 90% cover 55%;
+    }
+  }
+}

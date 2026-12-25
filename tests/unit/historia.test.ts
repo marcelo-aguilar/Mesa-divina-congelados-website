@@ -1,5 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { FAIXAS, estadoCena1, progressoNaFaixa } from "@/components/three/faixas";
+import { avancoPeca, entradaPeca, montar } from "@/components/three/cena/monte";
+import {
+  FAIXAS,
+  JANELAS_TEXTO,
+  entradaTexto,
+  estadoAlimentos,
+  opacidadeLetra,
+  opacidadeResto,
+  progressoNaFaixa,
+  saidaTexto,
+} from "@/components/three/faixas";
 import { historiaStore, rebaixarNivel } from "@/components/three/store";
 
 describe("faixas da história", () => {
@@ -11,42 +21,59 @@ describe("faixas da história", () => {
   });
 
   it("progressoNaFaixa é limitado a 0..1", () => {
-    expect(progressoNaFaixa(0, "t1")).toBe(0);
-    expect(progressoNaFaixa(0.22, "t1")).toBeCloseTo(0.5);
-    expect(progressoNaFaixa(0.9, "t1")).toBe(1);
+    expect(progressoNaFaixa(0, "espalhar")).toBe(0);
+    expect(progressoNaFaixa(0.165, "espalhar")).toBeCloseTo(0.5);
+    expect(progressoNaFaixa(0.9, "espalhar")).toBe(1);
   });
 });
 
-describe("estadoCena1", () => {
-  it("começa congelado e termina descongelado e aberto (reversível: depende só de p)", () => {
-    const inicio = estadoCena1(0, false);
-    const fim = estadoCena1(FAIXAS.t1[1], false);
-    expect(inicio.degelo).toBe(0);
-    expect(inicio.racha).toBe(0);
-    expect(inicio.tampa).toBe(0);
-    expect(fim.degelo).toBeCloseTo(1);
-    expect(fim.racha).toBeCloseTo(1);
-    expect(fim.tampa).toBeGreaterThan(0);
-    expect(estadoCena1(0.1, false)).toEqual(estadoCena1(0.1, false));
+describe("estadoAlimentos", () => {
+  it("abre congelado e junto; termina descongelado, unido ao fundo e sem canvas", () => {
+    expect(estadoAlimentos(0)).toEqual({ espalhar: 0, degelo: 0, fundo: 0, sumir: 0 });
+    expect(estadoAlimentos(1)).toEqual({ espalhar: 1, degelo: 1, fundo: 1, sumir: 1 });
   });
 
-  it("degelo e racha nunca diminuem ao rolar para baixo", () => {
-    let anterior = estadoCena1(0, true);
-    for (let p = 0.01; p <= 0.26; p += 0.01) {
-      const atual = estadoCena1(p, true);
-      expect(atual.degelo).toBeGreaterThanOrEqual(anterior.degelo - 1e-9);
-      expect(atual.racha).toBeGreaterThanOrEqual(anterior.racha - 1e-9);
-      anterior = atual;
+  it("nada volta atrás ao rolar para baixo", () => {
+    let antes = estadoAlimentos(0);
+    for (let i = 1; i <= 100; i++) {
+      const agora = estadoAlimentos(i / 100);
+      for (const k of ["espalhar", "degelo", "fundo", "sumir"] as const) expect(agora[k]).toBeGreaterThanOrEqual(antes[k]);
+      antes = agora;
     }
   });
 
-  it("a dica some até p = 0,03", () => {
-    expect(estadoCena1(0, false).dica).toBe(1);
-    expect(estadoCena1(0.03, false).dica).toBe(0);
+  it("une ao fundo só depois de espalhar e termina antes do segundo texto se completar", () => {
+    expect(estadoAlimentos(0.28).fundo).toBe(0);
+    expect(estadoAlimentos(JANELAS_TEXTO[1][1]).fundo).toBe(1);
+  });
+});
+
+describe("monte de alimentos", () => {
+  const raios = [0.42, 0.42, 0.38, 0.37, 0.3, 0.3, 0.27, 0.21, 0.21, ...Array.from({ length: 30 }, () => 0.08)];
+  const pecas = montar(raios);
+
+  it("é determinístico e compacto, sem peças enterradas umas nas outras", () => {
+    expect(montar(raios)).toEqual(pecas);
+    for (let i = 0; i < pecas.length; i++) {
+      expect(Math.hypot(pecas[i].x, pecas[i].y, pecas[i].z)).toBeLessThan(2);
+      for (let j = i + 1; j < pecas.length; j++) {
+        const [a, b] = [pecas[i], pecas[j]];
+        expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan((a.raio + b.raio) * 0.6);
+      }
+    }
   });
 
-  it("câmera fica mais longe no celular", () => {
-    expect(estadoCena1(0, true).cameraZ).toBeGreaterThan(estadoCena1(0, false).cameraZ);
+  it("espalha para as bordas e deixa o centro livre para o texto", () => {
+    for (const p of pecas) expect(Math.hypot(p.telaX, p.telaY)).toBeGreaterThan(0.7);
+  });
+
+  it("toda peça sai do lugar e chega ao destino; a entrada termina encaixada", () => {
+    for (const fase of [0, 0.5, 1]) {
+      expect(avancoPeca(0, fase)).toBe(0);
+      expect(avancoPeca(1, fase)).toBeCloseTo(1);
+      expect(entradaPeca(0, fase)).toBeCloseTo(0);
+      expect(entradaPeca(1.9, fase)).toBeCloseTo(1);
+    }
   });
 });
 
@@ -69,59 +96,25 @@ describe("rebaixarNivel", () => {
   });
 });
 
-import { JANELAS_TEXTO, estadoCamera, estadoCena2, estadoCena3, opacidadeTexto } from "@/components/three/faixas";
-
-describe("câmera da história", () => {
-  it("é contínua (sem saltos) ao longo de todo o scroll", () => {
-    for (const celular of [false, true]) {
-      let anterior = estadoCamera(0, celular);
-      for (let i = 1; i <= 1000; i++) {
-        const atual = estadoCamera(i / 1000, celular);
-        const salto = Math.hypot(...atual.pos.map((v, k) => v - anterior.pos[k]));
-        expect(salto).toBeLessThan(0.15); // T3 sobe rápido (~4,5 u em 8% do scroll), mas sem salto
-        expect(Math.abs(atual.fov - anterior.fov)).toBeLessThan(0.5);
-        anterior = atual;
-      }
-    }
-  });
-
-  it("fica parada nas transições T1 e T2", () => {
-    expect(estadoCamera(0.19, false)).toEqual(estadoCamera(0.25, false));
-    expect(estadoCamera(0.5, false)).toEqual(estadoCamera(0.55, false));
-  });
-});
-
-describe("cenas 2 e 3", () => {
-  it("bandeja sai, ingredientes sobem e depois convergem", () => {
-    expect(estadoCena2(0.2).saidaBandeja).toBe(0);
-    expect(estadoCena2(0.4).saidaBandeja).toBe(1);
-    expect(estadoCena2(0.26).subida).toBe(0);
-    expect(estadoCena2(0.45).subida).toBe(1);
-    expect(estadoCena2(0.45).convergir).toBe(0);
-    expect(estadoCena2(0.56).convergir).toBe(1);
-    expect(estadoCena2(0.1).visivel).toBe(false);
-    expect(estadoCena2(0.7).visivel).toBe(false);
-  });
-
-  it("prato surge no fim de T2 e o 3D some na cena 4", () => {
-    expect(estadoCena3(0.5).revela).toBe(0);
-    expect(estadoCena3(0.65).revela).toBe(1);
-    expect(estadoCena3(0.8).sumir).toBe(0);
-    expect(estadoCena3(1).sumir).toBe(1);
-  });
-});
-
 describe("texto das cenas", () => {
-  it("só um texto bem visível por vez", () => {
-    for (let i = 0; i <= 100; i++) {
-      const p = i / 100;
-      const visiveis = JANELAS_TEXTO.filter((j) => opacidadeTexto(p, j) > 0.5);
+  it("só um texto na tela por vez", () => {
+    for (let i = 0; i <= 200; i++) {
+      const p = i / 200;
+      const visiveis = JANELAS_TEXTO.filter((j) => entradaTexto(p, j) > 0 && saidaTexto(p, j) > 0.01);
       expect(visiveis.length).toBeLessThanOrEqual(1);
     }
   });
 
-  it("o texto da cena 1 aparece já no início e o da cena 4 fica até o fim", () => {
-    expect(opacidadeTexto(0, JANELAS_TEXTO[0])).toBe(1);
-    expect(opacidadeTexto(1, JANELAS_TEXTO[3])).toBe(1);
+  it("nada escrito na abertura; o último texto fica até o fim", () => {
+    expect(entradaTexto(0, JANELAS_TEXTO[0])).toBe(0);
+    expect(entradaTexto(1, JANELAS_TEXTO[3])).toBe(1);
+    expect(saidaTexto(1, JANELAS_TEXTO[3])).toBe(1);
+  });
+
+  it("letras surgem em ordem e terminam todas visíveis", () => {
+    expect(opacidadeLetra(0, 0, 40)).toBe(0);
+    expect(opacidadeLetra(0.3, 2, 40)).toBeGreaterThan(opacidadeLetra(0.3, 20, 40));
+    expect(opacidadeLetra(1, 39, 40)).toBe(1);
+    expect(opacidadeResto(1)).toBe(1);
   });
 });

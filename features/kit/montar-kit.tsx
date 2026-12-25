@@ -15,9 +15,12 @@ import { useTelaGrande } from "@/features/loja/midia";
 import { calcularCarrinho } from "@/lib/carrinho/calculo";
 import { CATEGORIAS, type CategoriaId, SELOS, type SeloId } from "@/lib/catalogo/tipos";
 import { formatarPreco } from "@/lib/dinheiro";
-import { podeEntrarNoKit, situacaoDoKit, tamanhoDoKit, unidadesNoKit } from "@/lib/kit/montagem";
+import { podeEntrarNoKit, potesDoKit, situacaoDoKit, tamanhoDoKit, unidadesNoKit } from "@/lib/kit/montagem";
 import { cn } from "@/lib/utils";
+import { Freezer, type Vaga } from "./freezer";
 import { useKit } from "./store";
+import { amostraDeVagas, visualDoPote } from "./visual";
+import { voarParaVaga } from "./voar";
 
 const chip = (ativo: boolean) =>
   cn(
@@ -78,24 +81,28 @@ export function MontarKit() {
 
   if (!tamanho) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-10 md:px-8">
+      <div className="mx-auto max-w-5xl px-5 py-10 md:px-8">
         <h1 className="text-h1 font-extrabold text-oliva">Monte seu kit</h1>
         <p className="mt-3 text-lg text-cinza-oliva">
-          Você escolhe todos os pratos. Vale para {categoriasDoKit.map((c) => c.nome.toLowerCase()).join(" e ")}{" "}
+          Escolha o freezer e encha com os pratos que quiser. Vale para {categoriasDoKit.map((c) => c.nome.toLowerCase()).join(" e ")}{" "}
           <Provisorio />
         </p>
         <h2 className="mt-8 text-h3 font-bold">Escolha o tamanho</h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
           {KITS.tamanhos.map((t) => (
             <li key={t.quantidade}>
               <button
                 type="button"
                 onClick={() => escolherTamanho(t.quantidade)}
                 className={cn(
-                  "flex w-full flex-col items-start gap-1 rounded-[var(--radius-card)] border-2 bg-papel p-5 text-left transition-colors hover:border-oliva",
+                  "group flex h-full w-full flex-col items-start gap-1 rounded-[var(--radius-card)] border-2 bg-papel p-5 text-left transition-colors hover:border-oliva",
                   t.quantidade === 10 ? "border-oliva" : "border-linha",
                 )}
               >
+                {/* alinhados pela base: o freezer cresce com o kit */}
+                <span className="mb-4 flex w-full flex-1 items-end">
+                  <Freezer mini tamanho={t.quantidade} vagas={amostraDeVagas(t.quantidade)} className="w-full transition-transform duration-300 group-hover:-translate-y-1" />
+                </span>
                 <span className="text-2xl font-bold text-oliva">{t.quantidade} pratos</span>
                 <span className="text-cinza-oliva">{t.descontoPercentual}% de desconto</span>
                 {t.quantidade === 10 && <span className="mt-1 rounded-full bg-salvia-claro px-2 py-0.5 text-xs font-semibold text-oliva-escuro">Sugerido</span>}
@@ -111,8 +118,17 @@ export function MontarKit() {
   const calculo = calcularCarrinho({ itens: [], kits: [{ id: "montagem", tamanho, itens }] }, porId).kits[0];
   const percentual = tamanhoDoKit(tamanho)?.descontoPercentual ?? 0;
   const economia = percentual > 0 ? Math.round((calculo.subtotalCentavos * percentual) / 100) : 0;
-  const progresso = Math.min(100, Math.round((sit.unidades / tamanho) * 100));
+  const vagas: Vaga[] = (pronto ? potesDoKit(itens, tamanho) : []).flatMap(({ chave, produtoId }) => {
+    const p = porId.get(produtoId);
+    return p ? [{ chave, produtoId, nome: p.nome, visual: visualDoPote(p) }] : [];
+  });
   const qtd = (id: string) => itens.find((i) => i.produtoId === id)?.quantidade ?? 0;
+
+  const porNoFreezer = (id: string) => {
+    mais(id, tamanho);
+    // espera o React desenhar o pote novo na vaga
+    requestAnimationFrame(() => voarParaVaga(document.getElementById(`prato-${id}`), `${id}-${qtd(id) + 1}`));
+  };
 
   const adicionarKit = () => {
     if (!sit.completo) return;
@@ -167,15 +183,15 @@ export function MontarKit() {
         <dt>Soma dos pratos</dt>
         <dd className="tabular">{formatarPreco(calculo.subtotalCentavos)}</dd>
       </div>
-      <div className="flex justify-between text-sucesso">
-        <dt>
-          Desconto {percentual}% <Provisorio />
-        </dt>
-        <dd className="tabular">− {formatarPreco(economia)}</dd>
-      </div>
       <div className="flex justify-between text-lg font-bold text-tinta">
         <dt>Total</dt>
         <dd className="tabular">{formatarPreco(calculo.subtotalCentavos - economia)}</dd>
+      </div>
+      <div className="flex items-center justify-between gap-2 rounded-lg bg-salvia-claro px-3 py-2 text-oliva-escuro">
+        <dt>
+          Você economiza ({percentual}%) <Provisorio />
+        </dt>
+        <dd className="tabular text-lg font-bold">{formatarPreco(economia)}</dd>
       </div>
     </dl>
   );
@@ -192,16 +208,29 @@ export function MontarKit() {
     </button>
   );
 
+  const freezer = <Freezer tamanho={tamanho} vagas={vagas} fechado={sit.completo} aoTirar={menos} />;
+
+  // celular: o freezer resumido numa fileira de vagas, sempre à vista
   const barraProgresso = (
     <div
-      className="h-2 overflow-hidden rounded-full bg-linha"
+      className="flex gap-1 rounded-lg bg-[linear-gradient(#eef6f9,#c3d6de)] p-1.5"
       role="progressbar"
       aria-label="Pratos escolhidos"
-      aria-valuenow={sit.unidades}
+      aria-valuenow={Math.min(sit.unidades, tamanho)}
+      aria-valuetext={`${sit.unidades} de ${tamanho}`}
       aria-valuemin={0}
       aria-valuemax={tamanho}
     >
-      <div className={cn("h-full rounded-full transition-[width]", sit.excedente ? "bg-erro" : "bg-oliva")} style={{ width: `${progresso}%` }} />
+      {Array.from({ length: tamanho }, (_, i) => {
+        const vaga = vagas[i];
+        return vaga ? (
+          <span key={vaga.chave} data-pote={vaga.chave} className="h-5 flex-1">
+            <span className="block h-full rounded-[4px] border-t-[3px] border-white shadow-sm" style={{ backgroundColor: vaga.visual.cor }} />
+          </span>
+        ) : (
+          <span key={`vazia-${i}`} className="h-5 flex-1 rounded-[4px] border border-dashed border-[#7d99a7]/70" />
+        );
+      })}
     </div>
   );
 
@@ -259,12 +288,12 @@ export function MontarKit() {
               </button>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
               {elegiveis.map((p) => {
                 const q = pronto ? qtd(p.id) : 0;
                 const cheio = unidadesNoKit(itens) >= tamanho;
                 return (
-                  <li key={p.id}>
+                  <li key={p.id} id={`prato-${p.id}`}>
                     <CartaoProduto
                       produto={p}
                       nivelTitulo="h2"
@@ -274,14 +303,14 @@ export function MontarKit() {
                             valor={q}
                             nome={p.nome}
                             className="justify-between"
-                            aoMudar={(nq) => (nq > q ? mais(p.id, tamanho) : menos(p.id))}
+                            aoMudar={(nq) => (nq > q ? porNoFreezer(p.id) : menos(p.id))}
                             bloquearMais={cheio ? "Kit completo" : undefined}
                           />
                         ) : (
                           <button
                             type="button"
                             disabled={cheio}
-                            onClick={() => mais(p.id, tamanho)}
+                            onClick={() => porNoFreezer(p.id)}
                             className="min-h-11 w-full rounded-xl bg-oliva px-4 font-semibold text-creme hover:bg-oliva-escuro disabled:cursor-not-allowed disabled:bg-linha disabled:text-cinza-oliva"
                           >
                             {cheio ? "Kit completo" : "+ Adicionar"}
@@ -298,14 +327,20 @@ export function MontarKit() {
         </div>
 
         {/* resumo fixo (desktop) */}
-        <aside aria-label="Seu kit" className="hidden w-80 shrink-0 lg:block">
-          <div className="sticky top-24 space-y-4 rounded-[var(--radius-card)] border border-linha bg-papel p-5">
-            <h2 className="text-h3 font-bold text-oliva">Seu kit</h2>
-            {barraProgresso}
+        <aside aria-label="Seu kit" className="hidden w-[25rem] shrink-0 lg:block">
+          <div className="sticky top-20 space-y-3 rounded-[var(--radius-card)] border border-linha bg-papel p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-h3 font-bold text-oliva">Seu freezer</h2>
+              {itens.length > 0 && (
+                <button type="button" onClick={limpar} className="min-h-11 text-sm font-medium text-cinza-oliva underline underline-offset-4">
+                  Esvaziar
+                </button>
+              )}
+            </div>
+            {freezer}
             <p className="font-medium" aria-live="polite">
               {sit.unidades} de {tamanho} · {status}
             </p>
-            {listaEscolhas}
             {valores}
             <div className="grid">{botaoAdicionar}</div>
           </div>
@@ -324,7 +359,7 @@ export function MontarKit() {
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => setEscolhasAbertas(true)} className="min-h-12 flex-1 rounded-xl border-2 border-oliva font-semibold text-oliva">
-              Ver escolhas
+              Ver freezer
             </button>
             <div className="grid flex-1">{botaoAdicionar}</div>
           </div>
@@ -335,11 +370,12 @@ export function MontarKit() {
         <SheetContent side={grande ? "right" : "bottom"} className={cn("gap-0 bg-papel p-0", !grande && "max-h-[85svh] rounded-t-[var(--radius-sheet)]")}>
           <SheetHeader className="border-b border-linha px-5 py-4">
             <SheetTitle className="text-xl font-bold text-oliva">
-              Seu kit ({sit.unidades}/{tamanho})
+              Seu freezer ({sit.unidades}/{tamanho})
             </SheetTitle>
             <SheetDescription>{status}</SheetDescription>
           </SheetHeader>
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            {freezer}
             {listaEscolhas}
             {valores}
           </div>

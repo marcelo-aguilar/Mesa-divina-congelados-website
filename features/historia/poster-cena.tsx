@@ -1,17 +1,17 @@
 import { getImageProps } from "next/image";
 
 /**
- * Imagem estática de uma cena, gerada do próprio canvas (docs/DECISOES.md, E9).
- * A da cena 1 é o LCP da home e o fallback; as das cenas 2 e 3 aparecem só na versão estática.
+ * Imagem dos alimentos já espalhados, gerada do próprio canvas. Só aparece na versão
+ * estática (sem WebGL, movimento reduzido ou falha do 3D).
  */
-export function PosterCena({ numero, prioridade = false }: { numero: 1 | 2 | 3; prioridade?: boolean }) {
-  const comum = { alt: "", sizes: "100vw", priority: prioridade } as const;
+export function PosterCena() {
+  const comum = { alt: "", sizes: "100vw", loading: "eager" } as const;
   const {
     props: { srcSet: desktop },
-  } = getImageProps({ ...comum, src: `/images/historia/cena-${numero}-desktop.webp`, width: 1440, height: 900, quality: 80 });
+  } = getImageProps({ ...comum, src: "/images/historia/cena-1-desktop.webp", width: 1440, height: 900, quality: 75 });
   const {
     props: { srcSet: celular, ...resto },
-  } = getImageProps({ ...comum, src: `/images/historia/cena-${numero}-celular.webp`, width: 780, height: 1688, quality: 75 });
+  } = getImageProps({ ...comum, src: "/images/historia/cena-1-celular.webp", width: 780, height: 1688, quality: 75 });
 
   return (
     <picture>
