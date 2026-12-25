@@ -2,7 +2,7 @@
 
 Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 
-**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Próxima: 6 (polimento); cada melhoria vai ao ar com `npx vercel deploy --prod`.
+**Fase atual:** 5 concluída e **publicada** em 23/12/2026, a pedido do usuário (antecipou o deploy): https://mesa-divina-congelados.vercel.app — lendo do Supabase. Em andamento: 6 (polimento; abertura 3D refeita em 25/12/2026, na branch `fase-6/abertura-degelo`); cada melhoria vai ao ar com `npx vercel deploy --prod`.
 
 **Contexto do projeto:** é um **protótipo para apresentar aos donos** da Mesa Divina e despertar interesse. Não é o site final. Dados comerciais desconhecidos entram como **provisórios** (num único arquivo de configuração, marcados na tela). O objetivo é impressionar e mostrar o fluxo de compra funcionando.
 
@@ -134,6 +134,19 @@ Ler no início de cada sessão. Atualizar ao fim de cada etapa.
 | E18 | Canvas para de renderizar quando a cena 4 termina ou a seção sai da tela | Economia de bateria; desmontar o canvas fica para a Fase 6, se o celular pedir |
 
 Medição no PC de desenvolvimento (Chrome, 1440×900, produção local): 144 fps, p5 141, 7 draw calls, ~5,2 mil triângulos, 1º frame 3D ≈ 1,0 s, LCP ≈ 0,7 s, CLS 0. **Não substitui o teste no celular.**
+
+## Decisões da Fase 6 (abertura 3D refeita, a pedido do usuário em 25/12/2026)
+
+Substituem B3, B4 (faixas), E1–E3, E9, E12, E13, E15 e E17.
+
+| # | Decisão | Motivo |
+|---|---|---|
+| F1 | 12 alimentos em fotogrametria do **Poly Haven (licença CC0**, sem exigência de crédito), reduzidos a ~3 mil triângulos, texturas WebP 512 px, num GLB de 1,1 MB (`public/modelos/alimentos.glb`, meshopt). Ervilhas e mirtilos em código | Usuário achou os elementos em código malfeitos; escaneados resolvem o realismo |
+| F2 | História nova: abre só com o monte congelado (peças entram voando) → o scroll espalha e descongela → título surge letra a letra → alimentos se dissolvem no fundo da página → demais textos | Pedido do usuário |
+| F3 | Geada, casca molhada e dissolução num só shader sobre o material PBR (`material-congelado.ts`); 1 draw call por alimento | Leve e reversível |
+| F4 | Bandeja, ingredientes e prato em código removidos; a cena 2 mostra a **foto real** da embalagem | Mesma crítica de qualidade; a foto lista os ingredientes reais |
+| F5 | O `<h1>` acessível fica sempre no DOM; as letras animadas são `aria-hidden`. O texto visual não aparece na abertura; o menu com "Cardápio" sim | Pedido do usuário sem perder leitor de tela e buscadores |
+| F6 | Sem WebGL, movimento reduzido, falha ao baixar o GLB ou perda de contexto: versão estática com imagem do próprio canvas | A loja nunca depende do 3D |
 
 ## Decisões da Fase 4 (loja)
 

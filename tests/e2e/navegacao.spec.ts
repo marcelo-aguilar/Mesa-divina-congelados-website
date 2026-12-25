@@ -60,14 +60,29 @@ test("monte seu kit: completa 5 pratos e vira uma linha no carrinho", async ({ p
   await expect(page.getByRole("dialog").getByText("Kit 5 refeições")).toBeVisible();
 });
 
-test("home com 3D: primeira dobra usável antes do canvas e sem erros no console", async ({ page }) => {
+test("home com 3D: abre só com os alimentos, o texto surge com o scroll e não há erros no console", async ({ page }) => {
   const erros: string[] = [];
   page.on("pageerror", (e) => erros.push(String(e)));
   page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ver cardápio", exact: true }).first()).toBeVisible();
-  await page.mouse.wheel(0, 3000);
-  await page.waitForTimeout(1500);
+  await expect(page.locator("canvas")).toBeVisible();
+  const botao = page.getByRole("link", { name: "Ver cardápio", exact: true }).first();
+  await expect(botao).toBeHidden();
+  // a loja continua a um clique, mesmo antes de rolar
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cardápio" }).filter({ visible: true })).toBeVisible();
+  const rolarAte = (p: number) =>
+    page.evaluate((v) => {
+      const s = document.querySelector<HTMLElement>('section[aria-label="Do congelado à mesa"]')!;
+      window.scrollTo({ top: s.offsetTop + (s.offsetHeight - window.innerHeight) * v, behavior: "instant" });
+    }, p);
+  await rolarAte(0.36);
+  await expect(botao).toBeVisible();
+  await expect(page.locator('[data-overlay="0"] [data-letra]').last()).toHaveCSS("opacity", "1");
+  // reversível: voltar ao topo congela de novo e esconde o texto
+  await rolarAte(0);
+  await expect(botao).toBeHidden();
+  await rolarAte(1);
+  await expect(page.getByRole("link", { name: "Ver cardápio completo" })).toBeVisible();
   expect(erros).toEqual([]);
 });

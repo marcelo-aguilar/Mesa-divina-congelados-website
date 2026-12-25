@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type InstancedMesh, Object3D } from "three";
 import { historiaStore } from "../store";
-import { progressoNaFaixa } from "../faixas";
+import { estadoAlimentos } from "../faixas";
 
 interface Particula {
   x: number;
@@ -20,9 +20,9 @@ function gerarParticulas(quantidade: number): Particula[] {
   let semente = 7;
   const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
   return Array.from({ length: quantidade }, () => ({
-    x: (rnd() - 0.5) * 4.2,
-    y: (rnd() - 0.3) * 2.6,
-    z: (rnd() - 0.5) * 2.4,
+    x: (rnd() - 0.5) * 7,
+    y: rnd() * 4.4,
+    z: (rnd() - 0.4) * 4,
     s: 0.004 + rnd() * 0.01,
     vel: 0.03 + rnd() * 0.08,
     fase: rnd() * Math.PI * 2,
@@ -43,10 +43,10 @@ export function Cristais({ quantidade }: { quantidade: number }) {
     const m = malha.current;
     if (!m) return;
     const t = clock.elapsedTime;
-    // os cristais somem quando o gelo racha (fim da cena 1 / T1)
-    const visivel = 1 - progressoNaFaixa(historiaStore.getState().p, "t1");
+    // neve fina que some junto com o degelo
+    const visivel = 1 - estadoAlimentos(historiaStore.getState().p).degelo;
     particulas.forEach((q, i) => {
-      const y = ((q.y + t * q.vel + 1.3) % 2.6) - 1.0;
+      const y = 2.2 - ((q.y + t * q.vel) % 4.4);
       auxiliar.position.set(q.x + Math.sin(t * 0.5 + q.fase) * 0.05, y, q.z);
       auxiliar.rotation.set(t * 0.3 + q.fase, t * 0.2, 0);
       auxiliar.scale.setScalar(q.s * visivel);

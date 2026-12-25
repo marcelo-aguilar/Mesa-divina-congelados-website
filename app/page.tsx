@@ -6,10 +6,10 @@ import { CartaoProduto } from "@/features/catalogo/cartao-produto";
 import { Historia } from "@/features/historia/historia";
 import { PosterCena } from "@/features/historia/poster-cena";
 import { SecaoComoFunciona, SecaoDuvidasELojas, SecaoKits } from "@/features/home/secoes";
-import { TextoCena1, TextoCena2, TextoCena3, TextoCena4 } from "@/features/historia/textos";
+import { TITULO_HOME, TextoCena1, TextoCena2, TextoCena3, TextoCena4 } from "@/features/historia/textos";
 import { getFeaturedProducts, getProductBySlug } from "@/lib/dados/produtos";
 
-/** Produto herói da história 3D (docs/fase-1b/05-storyboard-3d.md). */
+/** Produto herói da história 3D. */
 const SLUG_HEROI = "coxinha-lowcarb-frango";
 
 export default async function Home() {
@@ -19,10 +19,11 @@ export default async function Home() {
   return (
     <>
       <Historia
+        titulo={TITULO_HOME}
         cenas={[
-          { texto: <TextoCena1 />, poster: <PosterCena numero={1} prioridade />, lado: "esquerda" },
-          { texto: <TextoCena2 ingredientes={heroi.ingredientes} />, poster: <PosterCena numero={2} />, lado: "direita" },
-          { texto: <TextoCena3 produto={heroi} />, poster: <PosterCena numero={3} />, lado: "esquerda" },
+          { texto: <TextoCena1 />, poster: <PosterCena />, lado: "centro" },
+          { texto: <TextoCena2 ingredientes={heroi.ingredientes} foto={heroi.imagens[0]?.src} />, lado: "direita" },
+          { texto: <TextoCena3 produto={heroi} />, lado: "centro" },
           { texto: <TextoCena4 />, lado: "centro" },
         ]}
         alturaVh={{ desktop: 500, celular: 380 }}
